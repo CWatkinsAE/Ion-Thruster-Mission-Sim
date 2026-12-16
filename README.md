@@ -1,6 +1,6 @@
 # Ion Explorers — Ion Thruster Mission Simulator
 
-**PHYS 2211 | AI-assisted educational simulation | Aerospace propulsion**
+**PHYS 2211 | Ion Propulsion educational simulation | Aerospace propulsion**
 
 [Launch the interactive simulator](https://ion-thruster-mission-simulator.c3gc.chatgpt.site/)
 
@@ -67,7 +67,7 @@ These are calculated teaching-model outputs, not measurements from an actual thr
 
 ## Development process and feedback
 
-This was an AI-facilitated team project. We used ChatGPT and Codex to help develop the HTML, CSS, and JavaScript, and guided the iterations through prompts, classroom feedback, and testing.
+This was an team project. We used ChatGPT and Codex to help develop the HTML, CSS, and JavaScript, and guided the iterations through prompts, classroom feedback, and testing.
 
 Our professor's feedback helped us make the physics clearer. We separated the ionization chamber from the accelerating grids, improved the visualization of electron paths and ion acceleration, added an electron-impact collision sequence, and moved numerical readouts closer to the action. We also revised the controls so that changes had clearer visual or numerical consequences and added plain-language explanations of ionization, the magnetic field, and neutralization. The project culminated in a classroom presentation.
 

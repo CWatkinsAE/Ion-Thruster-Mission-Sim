@@ -1,6 +1,5 @@
 # Ion Explorers — Ion Thruster Mission Simulator
-
-**PHYS 2211 | Ion Propulsion educational simulation | Aerospace propulsion**
+Ion Propulsion educational simulation | Aerospace propulsion**
 
 [Launch the interactive simulator](https://ion-thruster-mission-simulator.c3gc.chatgpt.site/)
 

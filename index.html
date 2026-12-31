@@ -1,16 +1,10 @@
 <!doctype html>
-<!-- ION EXPLORERS | PHYS 2211 | AI-assisted educational project
-     A single-file simulator: CSS defines appearance, HTML provides the interface,
-     and JavaScript calculates idealized performance and draws the animation.
-     Designed to connect classroom physics to aerospace propulsion. The particle
-     animation is illustrative, not a validated plasma or orbital dynamics model.
--->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Explore how electric fields accelerate ions to propel a spacecraft.">
-  <title>Ion Explorers — Mission Simulator</title>
+  <title>Ion Explorers — Ion Propulsion &amp; Spaceflight Simulator</title>
   <!-- PART 1 — CSS: interface appearance
        Keeping styles in this file makes the project runnable without external dependencies.
   -->
@@ -1522,16 +1516,94 @@ body {
     text-align:left
   }
 }
-  </style>
+
+/* 1.99 - Thruster Pointing Gimbal pointing section */
+.pointing { margin-top:28px; padding:24px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius) }
+.pointing p { color:var(--muted); line-height:1.55; max-width:76ch }
+.pointing h3 { margin:26px 0 6px }
+.point-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:24px; align-items:start }
+.point-grid svg,.point-plot svg { width:100%; height:auto; display:block; background:#07101d; border:1px solid var(--line); border-radius:12px }
+.pointing svg text { fill:var(--muted); font-size:17px }
+.point-plot svg { max-width:760px }
+.pointing textarea { width:100%; box-sizing:border-box; min-height:110px; background:#07101d; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px; font:13px/1.4 ui-monospace,Menlo,Consolas,monospace }
+.pointing input[type=number] { background:#07101d; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px; width:110px }
+.pointing button { margin:10px 0; min-height:44px; padding:0 18px; background:var(--cyan); color:#04121b; border:0; border-radius:10px; font-weight:700; cursor:pointer }
+.point-table { overflow-x:auto }
+.pointing table { border-collapse:collapse; width:100%; margin-top:8px; font-variant-numeric:tabular-nums }
+.pointing th,.pointing td { text-align:left; padding:8px 12px 8px 0; border-bottom:1px solid var(--line) }
+.pointing .slider-control { padding:12px 0 }
+.steer { margin-top:18px; padding:18px 20px; background:var(--panel2); border:1px solid var(--line); border-radius:14px }
+.steer h3 { margin:0 0 4px }
+.steer p { color:var(--muted); line-height:1.5; margin:4px 0 }
+.steer-sliders { display:grid; grid-template-columns:1fr 1fr; gap:0 28px }
+.steer .slider-control { padding:12px 0; border:0 }
+.steer fieldset { border:0; padding:0; margin:8px 0 0; display:flex; flex-wrap:wrap; gap:8px 22px }
+.steer legend { padding:0; margin-bottom:6px; font-weight:700 }
+.steer fieldset label { display:flex; gap:8px; align-items:center; min-height:32px }
+.steer-inputs { display:flex; flex-wrap:wrap; gap:8px 28px; margin-top:10px }
+.steer input[type=number] { background:#07101d; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px; width:84px }
+.steer table { border-collapse:collapse; width:100%; margin-top:10px; font-variant-numeric:tabular-nums }
+.steer th,.steer td { text-align:left; padding:8px 12px 8px 0; border-bottom:1px solid var(--line) }
+.pointing a { color:var(--cyan) }
+.pointing ol { color:var(--muted); line-height:1.6; max-width:76ch; padding-left:22px }
+.pointing ol b { color:var(--text) }
+.resume-lines { background:#07101d; border:1px solid var(--line); border-radius:10px; padding:14px 18px; max-width:80ch }
+@media (max-width:820px) { .steer-sliders { grid-template-columns:minmax(0,1fr) } .point-grid { grid-template-columns:minmax(0,1fr) } }
+.gimbal-comparison{margin:24px 0;border:1px solid var(--line);border-radius:18px}
+.gimbal-comparison h2{font-size:1.25rem;margin:8px 0}
+.mission-camera-control{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.mission-camera-control select{max-width:100%;background:#13243a;color:#e9f1fb;border:1px solid #345473;border-radius:8px;padding:10px}
+.gimbal-upload{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;background:#142b42;border:1px solid #3d607c;border-radius:8px;cursor:pointer}
+.gimbal-upload input{max-width:210px;font-size:.85rem}
+#gimbalComparisonCanvas{display:block;width:100%;height:420px;background:#07101f;border:1px solid #263c54;border-radius:10px}
+.gimbal-table-wrap{overflow-x:auto}
+.gimbal-table-wrap table{width:100%;border-collapse:collapse;text-align:left;font-size:.95rem}
+.gimbal-table-wrap th,.gimbal-table-wrap td{padding:12px;border-bottom:1px solid #263c54}
+.gimbal-table-wrap caption{text-align:left;padding:12px 0;font-weight:700}
+.gimbal-comparison code{overflow-wrap:anywhere}
+@media(max-width:600px){.gimbal-upload{display:block;width:100%}.gimbal-upload input{display:block;margin-top:8px}.gimbal-table-wrap th,.gimbal-table-wrap td{padding:8px}}
+
+.pointing-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.pointing-metrics article{padding:12px;background:#07101f;border:1px solid var(--line);border-radius:10px}.pointing-metrics small{display:block;color:#a6bbd3;margin-bottom:6px}.pointing-metrics strong{overflow-wrap:anywhere}.pointing-presets{display:flex;gap:10px;flex-wrap:wrap}.gimbal-mission-switch{display:block;margin:18px 0}.pointing> .steer{margin:18px 0}.pointing h2{margin:6px 0}.pointing p,.pointing ol{font-size:1rem}.pointing th,.pointing td{font-size:.9rem}@media(max-width:600px){.pointing-metrics{grid-template-columns:1fr}.pointing{padding:16px}.mission-camera-control select{width:100%}}
+  
+/* Tab workspaces: all engine lessons and mission lessons have independent visibility. */
+[hidden]{display:none!important}
+.mission-steering,.mission-readouts{padding:18px 24px;border-top:1px solid var(--line);background:#0a1525}
+.mission-steering h3,.mission-readouts h3{margin:4px 0 10px}
+.mission-steering>p,.mission-settings-intro{color:#adbed3;line-height:1.5;font-size:.95rem}
+.mission-steering .steer-sliders{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.mission-steering .slider-control{padding:0 0 12px}
+.mission-steering .slider-control label{font-size:1rem}
+.mission-steering .slider-control output{font-size:.95rem}
+.mission-steering button{padding:10px 18px;border:1px solid #36597b;border-radius:9px;background:#16304a;color:#fff;margin-bottom:12px;cursor:pointer}
+.mission-settings-intro{margin:0;padding:0 22px 18px}
+.mission-live-force{margin:0 22px 20px;padding:16px;border:1px solid #2f6080;border-radius:12px;background:#0b2437}
+.mission-live-force span,.mission-live-force small{display:block;color:#b3cadc}
+.mission-live-force strong{display:block;font-size:1.55rem;color:#5ee1ff;margin:6px 0}
+.mission-settings .control-group label,.mission-settings .slider-control label{font-size:.95rem}
+.mission-settings .slider-control small{font-size:.85rem;color:#9bb1c9}
+.mission-geometry{margin:0 22px 18px;color:#b4c8df;font-size:.95rem}
+.mission-geometry summary{cursor:pointer;padding:8px 0}
+.mission-geometry .steer-inputs{display:block}
+.mission-geometry .steer-inputs label{display:block;margin:12px 0}
+.mission-geometry input[type=number]{max-width:100%;width:110px;padding:8px;background:#07101e;color:#fff;border:1px solid #34516e;border-radius:8px}
+.mission-readouts .point-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
+.mission-readouts table{width:100%;border-collapse:collapse;font-size:.9rem}
+.mission-readouts td,.mission-readouts th{text-align:left;padding:8px 4px;border-bottom:1px solid #243851}
+.mission-readouts svg{width:100%}.mission-readouts svg text{fill:#a7bed5;font-size:17px}
+body[data-active-view="mission"] .visual-panel .panel-heading .kicker{color:#ffbd6c}
+@media(max-width:620px){.mission-steering,.mission-readouts{padding:16px}.mission-steering .steer-sliders{gap:12px}.mission-readouts .point-grid{grid-template-columns:1fr}.mission-steering .slider-control label{font-size:.9rem}.mission-steering .slider-control output{font-size:.85rem}.mission-readouts .pointing-metrics{grid-template-columns:1fr}}
+
+.engine-stage-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.engine-reading-guide{color:#b7c9dc;line-height:1.7;margin:18px 0}.engine-stage-cards article{border-top:2px solid #6aadc8}.engine-stage-cards article:nth-child(1){border-color:#e8be79}.engine-stage-cards article:nth-child(3){border-color:#f1c478}.engine-stage-cards article:nth-child(6){border-color:#8cebb6}@media(max-width:700px){.engine-stage-cards{grid-template-columns:1fr 1fr}}@media(max-width:440px){.engine-stage-cards{grid-template-columns:1fr}}
+</style>
 </head>
-<body>
+<body data-active-view="thruster">
   <!-- PART 2 — HTML: mission HUD and page layout
        The header identifies the project and reports whether the animation is running.
   -->
   <header class="topbar">
     <div>
-      <p class="eyebrow">★ ION EXPLORERS · PHYS 2211 SPACE MISSION ★</p>
-      <h1>Ion Explorers <span>Mission Simulator</span></h1>
+      <p class="eyebrow">ION EXPLORERS · PROPULSION, POINTING &amp; SPACEFLIGHT</p>
+      <h1>Ion Explorers <span>Ion Propulsion &amp; Spaceflight Simulator</span></h1>
     </div>
     <div class="status"><i></i><span id="statusText">Simulation ready</span></div>
   </header>
@@ -1545,7 +1617,7 @@ body {
         <div class="panel-heading">
           <div>
             <p class="kicker">Mission window</p>
-            <h2>Explore the ion-powered rocket</h2>
+            <h2 id="visualHeading">Explore the ion-powered rocket</h2>
           </div>
           <div class="view-switch" role="group" aria-label="Visualization mode">
             <button class="view-btn active" data-view="thruster">Thruster</button>
@@ -1564,9 +1636,9 @@ body {
             <span><i class="neutralizer-dot"></i> Neutralizer electron</span>
           </div>
         </div>
-        <div class="acceleration-key"><b>How to read the speeding-up arrow:</b><span class="speed-dots">● → ● &nbsp;→&nbsp; ● &nbsp;&nbsp;→&nbsp;&nbsp; ●</span><span>The dots show the Xe⁺ ion at equal moments in time. Bigger spaces mean it travels farther during each moment, so its speed is increasing.</span></div>
-        <div class="grid-key"><span><i class="screen-swatch"></i>Blue screen grid</span><span><i class="accelerator-swatch"></i>Orange accelerator grid</span><span>Gap: <b id="gridGapReadout">10 mm</b></span><span>Electric field: <b id="gridFieldReadout">150 kV/m</b></span></div>
-        <div class="neutralizer-key"><i></i><span><b>Neutralizer:</b> the small device below the exhaust adds green electrons to the positive ion beam. This keeps the spacecraft and exhaust electrically balanced so Xe⁺ is not pulled back.</span></div>
+        <div class="acceleration-key" data-workspace="thruster"><b>How to read the speeding-up arrow:</b><span class="speed-dots">● → ●  →  ●   →   ●</span><span>The dots show the Xe⁺ ion at equal moments in time. Bigger spaces mean it travels farther during each moment, so its speed is increasing.</span></div>
+        <div class="grid-key" data-workspace="thruster"><span><i class="screen-swatch"></i>Blue screen grid</span><span><i class="accelerator-swatch"></i>Orange accelerator grid</span><span>Gap: <b id="gridGapReadout">10 mm</b></span><span>Electric field: <b id="gridFieldReadout">150 kV/m</b></span></div>
+        <div class="neutralizer-key" data-workspace="thruster"><i></i><span><b>Neutralizer:</b> the small device below the exhaust adds green electrons to the positive ion beam. This keeps the spacecraft and exhaust electrically balanced so Xe⁺ is not pulled back.</span></div>
         <!-- 2.3 — Playback controls
              Run, Step and Reset give learners control over the visualization; the checkboxes expose field and trail cues.
         -->
@@ -1574,23 +1646,41 @@ body {
           <button id="runBtn" class="primary">▶ Run</button>
           <button id="stepBtn">Step</button>
           <button id="resetBtn">Reset</button>
-          <label class="toggle"><input id="fieldToggle" type="checkbox" checked><span></span>Field vectors</label>
-          <label class="toggle"><input id="trailToggle" type="checkbox" checked><span></span>Ion trails</label>
+          <label class="toggle" data-workspace="thruster"><input id="fieldToggle" type="checkbox" checked><span></span>Field vectors</label>
+          <label class="toggle" data-workspace="thruster"><input id="trailToggle" type="checkbox" checked><span></span>Ion trails</label>
         </div>
+        <!-- 2.35 - THRUSTER POINTING GIMBAL: STEERING -->
+
         <!-- 2.4 — Physics beside the action
              Display the key relationships next to the animation instead of requiring users to infer the physics.
         -->
-        <section class="action-equations" aria-labelledby="actionEquationsTitle">
+        <section class="mission-steering" id="missionSteering" aria-labelledby="missionSteeringTitle" data-workspace="mission" hidden="hidden"><p class="kicker">Live steering</p><h3 id="missionSteeringTitle">Point the ion engine</h3><p>Change either angle during Run. Watch the 3D engine and orange thrust arrow tilt immediately. The dashed orange path previews the next half-burn; solid cyan records the flown path. Velocity changes continuously.</p><div class="steer-sliders">
+            <div class="slider-control"><div><label for="pitchDeg">Pitch <em>(+ tips the exhaust up)</em></label><output id="pitchDegOut">0.0°</output></div>
+              <input id="pitchDeg" type="range" min="-15" max="15" step="0.5" value="0"></div>
+            <div class="slider-control"><div><label for="yawDeg">Yaw <em>(+ is counterclockwise from above)</em></label><output id="yawDegOut">0.0°</output></div>
+              <input id="yawDeg" type="range" min="-15" max="15" step="0.5" value="0"></div>
+          </div>
+          <button type="button" id="coastBtn" aria-pressed="false">Coast</button><div class="mission-camera-control"><label for="missionProjection">Mission camera</label><select id="missionProjection"><option value="perspective">3D · pitch and yaw</option><option value="side">Side · pitch</option><option value="top">Top · yaw</option></select></div>
+          </section><section class="mission-readouts" id="missionReadouts" aria-label="Mission thrust and motion" data-workspace="mission" hidden="hidden"><p class="kicker">Mission performance</p><h3>What the spacecraft feels</h3><div class="pointing-metrics"><article><small>Live mission time</small><strong id="missionTime"></strong></article><article><small>Actual Δv · X, Y, Z (m/s)</small><strong id="missionDV"></strong></article><article><small>Displacement · X, Y, Z (km)</small><strong id="missionPosition"></strong></article></div>
+          <p id="missionLiveNote"></p>
+          <div class="point-grid">
+        <div>
+          <div class="point-table"><table><tbody id="pointValues"></tbody></table></div>
+        </div>
+        <svg id="pointSvg" viewbox="0 0 520 220" role="img" aria-label="Side and top views of exhaust and thrust direction"></svg>
+      </div>
+
+      </section><section class="action-equations mission-physics" id="missionPhysics" aria-labelledby="missionPhysicsTitle" data-workspace="mission" hidden="hidden"><div class="action-equations-heading"><div><p class="kicker">Physics beside the action</p><h3 id="missionPhysicsTitle">From engine direction to spacecraft motion</h3></div></div><div class="action-equation-grid"><article><span>1</span><div><strong>F = ηṁvₑ</strong><p>The ion engine supplies the same thrust model in both tabs. Tilting it redirects the force; it does not increase its magnitude.</p></div></article><article><span>2</span><div><strong>Fₓ = F cos(p) cos(y)<br>Fᵧ = −F cos(p) sin(y)<br>F𝓏 = −F sin(p)</strong><p>These signs follow the bench convention: positive angles describe exhaust tilt. Spacecraft force points opposite the exhaust. Keep one angle at zero to isolate the other.</p></div></article><article><span>3</span><div><strong>a = F / M · Δv = a Δt</strong><p>A new thrust direction changes acceleration immediately. Existing velocity remains, so the path bends gradually instead of snapping to a new heading.</p></div></article><article><span>4</span><div><strong>Δr = v Δt + ½a Δt²</strong><p>Position and velocity are integrated throughout the burn. Coasting preserves velocity; returning the engine to neutral does not remove sideways motion.</p></div></article><article><span>5</span><div><strong>τ = r × F</strong><p>An off-center force also produces torque. This mission holds body attitude fixed with an ideal controller; the torque estimates below do not simulate free rotation.</p></div></article><article><span>6</span><div><strong>Prediction ≠ measurement</strong><p>The bench gimbal measures pointing and response timing. Ion thrust and spaceflight displacement remain simulated quantities. Constant mass, no gravity or drag; not an orbital solver.</p></div></article></div></section><section class="action-equations" aria-labelledby="actionEquationsTitle" data-workspace="thruster">
           <div class="action-equations-heading">
             <div><p class="kicker">Physics beside the action</p><h3 id="actionEquationsTitle">What the equations mean</h3></div>
             <p>Follow them from the chamber to the spacecraft.</p>
           </div>
           <div class="action-equation-grid">
             <article><span>1</span><div><strong>e⁻ + Xe → Xe⁺ + 2e⁻</strong><p><b>Make an ion:</b> a fast electron knocks one electron out of neutral xenon, leaving positive Xe⁺.</p></div></article>
-            <article><span>2</span><div><strong>F<sub>B</sub> = |q|vB &nbsp; and &nbsp; r = m<sub>e</sub>v/(|q<sub>e</sub>|B)</strong><p><b>Bend the electron:</b> the magnetic force points across its motion, continually changing its direction. A stronger B gives a tighter loop.</p></div></article>
+            <article><span>2</span><div><strong>F<sub>B</sub> = |q|vB   and   r = m<sub>e</sub>v/(|q<sub>e</sub>|B)</strong><p><b>Bend the electron:</b> the magnetic force points across its motion, continually changing its direction. A stronger B gives a tighter loop.</p></div></article>
             <article><span>3</span><div><strong>E = ΔV/d</strong><p><b>Create the grid field:</b> more voltage makes a stronger field; a wider grid gap makes it weaker.</p></div></article>
-            <article><span>4</span><div><strong>qΔV = ½m<sub>i</sub>v<sub>e</sub>²</strong><p><b>Speed up Xe⁺:</b> electric potential energy becomes ion kinetic energy between the grids.</p></div></article>
-            <article><span>5</span><div><strong>F = ηṁv<sub>e</sub> &nbsp; and &nbsp; a = F/M</strong><p><b>Move the rocket:</b> a faster, more useful ion beam creates more thrust; a heavier rocket accelerates less.</p></div></article>
+            <article><span>4</span><div><strong>qVbeam = ½m<sub>i</sub>v<sub>e</sub>²</strong><p><b>Speed up Xe⁺:</b> net beam voltage sets final ion kinetic energy after the grids.</p></div></article>
+            <article><span>5</span><div><strong>F = ηṁv<sub>e</sub>   and   a = F/M</strong><p><b>Move the rocket:</b> a faster, more useful ion beam creates more thrust; a heavier rocket accelerates less.</p></div></article>
             <article><span>6</span><div><strong>Δv ≈ at</strong><p><b>Build mission speed:</b> a small acceleration acting for many days produces a useful velocity change.</p></div></article>
           </div>
         </section>
@@ -1599,7 +1689,7 @@ body {
       <!-- 2.5 — Mission control
            Sliders and numeric inputs provide bounded experiment settings; their IDs connect to JavaScript.
       -->
-      <aside class="controls-panel">
+      <aside class="controls-panel" id="thrusterControls" data-workspace="thruster">
         <div class="panel-heading compact">
           <div><p class="kicker">Mission control</p><h2>Rocket settings</h2></div>
           <button id="defaultsBtn" class="text-btn">Restore defaults</button>
@@ -1614,7 +1704,7 @@ body {
           <div><span>2</span> Drag one slider.</div>
           <div><span>3</span> Watch the rocket picture change.</div>
           <div><span>4</span> Compare the number beside the action.</div>
-          <p id="changeMessage" aria-live="polite">Try the ⚡ Ion push power slider first!</p>
+          <p id="changeMessage" aria-live="polite">Try acceleration voltage first: watch the ion beam speed.</p>
         </div>
 
         <!-- Propellant selection
@@ -1631,7 +1721,7 @@ body {
         </div>
 
         <div class="slider-control">
-          <div><label for="voltage">⚡ Ion push power <em>(voltage)</em></label><output id="voltageOut">1,500 V</output></div>
+          <div><label for="voltage">⚡ Acceleration voltage</label><output id="voltageOut">1,500 V</output></div>
           <input id="voltage" type="range" min="250" max="5000" step="50" value="1500">
           <small><b>What it changes:</b> How hard the electric field pushes each ion.</small>
           <small class="slider-result">Slide right → ions fly out faster → more thrust.</small>
@@ -1649,16 +1739,16 @@ body {
           <small class="slider-result">Slide right → more ions leave each second → more thrust.</small>
         </div>
         <div class="slider-control">
-          <div><label for="efficiency">🎯 Useful ion beam <em>(efficiency)</em></label><output id="efficiencyOut">70%</output></div>
+          <div><label for="efficiency">🎯 Propellant utilization</label><output id="efficiencyOut">70%</output></div>
           <input id="efficiency" type="range" min="30" max="95" step="1" value="70">
-          <small><b>What it changes:</b> How much of the gas makes a useful, straight beam.</small>
+          <small><b>What it changes:</b> Fraction of supplied propellant entering the ideal ion beam; this is not electrical efficiency.</small>
           <small class="slider-result">Slide right → less is wasted → more useful thrust.</small>
         </div>
         <div class="slider-control">
-          <div><label for="magneticField">🧲 Electron loop power <em>(magnetic field)</em></label><output id="magneticFieldOut">0.020 T</output></div>
+          <div><label for="magneticField">🧲 Magnetic confinement</label><output id="magneticFieldOut">0.020 T</output></div>
           <input id="magneticField" type="range" min="0" max="0.08" step="0.005" value="0.02">
           <small><b>What it changes:</b> How strongly the electron's direction bends. The magnetic force acts across the motion, creating a curved path; it does not create the ion by itself.</small>
-          <small class="slider-result">Slide right → stronger bending → tighter circles → more time inside → more chances to hit xenon.</small>
+          <small class="slider-result">Slide right → tighter illustrative electron paths. Real ionization depends on the complete plasma conditions.</small>
           <small class="model-note">Teaching-model note: collision frequency is shown qualitatively, not calculated as an exact real-world rate. The displayed orbit radius assumes a representative 25 eV electron.</small>
         </div>
 
@@ -1668,29 +1758,38 @@ body {
           <label>⏱️ Push time<small>More days means a bigger speed change.</small><input id="burnDays" type="number" min="0.1" max="365" step="0.1" value="30"><span>days</span></label>
         </div>
       </aside>
-    </section>
+    <aside class="controls-panel mission-settings" id="missionControls" aria-labelledby="missionControlsTitle" data-workspace="mission" hidden="hidden"><div class="panel-heading compact"><div><p class="kicker">Mission control</p><h2 id="missionControlsTitle">Thrust and flight settings</h2></div><button id="missionDefaultsBtn" class="text-btn">Restore defaults</button></div><p class="mission-settings-intro">Pitch and yaw are directly below the spacecraft. These settings change the ion-engine force and flight conditions.</p><div class="mission-live-force"><span>Available ion thrust</span><strong id="missionTotalThrust"></strong><small id="missionAcceleration"></small></div><div class="control-group"><label for="missionIonSpecies">Propellant</label><select id="missionIonSpecies"><option value="xenon">Xenon (Xe⁺)</option><option value="krypton">Krypton (Kr⁺)</option><option value="argon">Argon (Ar⁺)</option></select></div><div class="slider-control"><div><label for="missionVoltage">Acceleration voltage</label><output id="missionVoltageOut"></output></div><input id="missionVoltage" type="range" min="250" max="5000" step="50" value="1500"><small>Changes exhaust speed and the engine’s thrust.</small></div><div class="slider-control"><div><label for="missionMassFlow">Propellant flow</label><output id="missionMassFlowOut"></output></div><input id="missionMassFlow" type="range" min="0.1" max="8" step="0.1" value="2"><small>More useful expelled mass produces more thrust.</small></div><div class="slider-control"><div><label for="missionEfficiency">Propellant utilization</label><output id="missionEfficiencyOut"></output></div><input id="missionEfficiency" type="range" min="30" max="95" step="1" value="70"></div><div class="control-group two-col"><label for="missionCraftMass">Spacecraft mass<input id="missionCraftMass" type="number" min="50" max="10000" value="500"><span>kg</span></label><label for="missionBurnDays">Burn duration<input id="missionBurnDays" type="number" min="0.1" max="365" step="0.1" value="30"><span>days</span></label></div><div id="missionInitialSpeedSlot" class="control-group"><label>Initial forward speed <input id="initialSpeed" type="number" min="0" max="10000" step="10" value="100"> m/s</label>
+          </div><details class="mission-geometry"><summary>Attitude and torque assumptions</summary><p>The spacecraft body is held steady; the gimbal changes thrust direction. Geometry below is used only for torque estimates.</p><div class="steer-inputs">
+            <label>Engine to center of mass <input id="armLen" type="number" min="0.1" max="10" step="0.1" value="1"> m</label>
+            <label>Spacecraft width <input id="craftWidth" type="number" min="0.3" max="10" step="0.1" value="1.5"> m</label>
+          </div>
+          <label class="gimbal-mission-switch"><input id="applyGimbalMission" type="checkbox" checked> Show this gimbal's pointing effect in the Mission view</label>
+          </details><p class="mission-settings-intro">Engine settings are shared between tabs. Changing pitch, yaw, thrust or mass preserves the ongoing flight. Changing duration or starting speed resets the mission.</p></aside></section>
 
     <!-- 2.6 — Engine process overview
          Explain the five stages before introducing more detailed chemistry and equations.
     -->
-    <section class="story-panel" aria-label="How the ion rocket works">
+    <section class="story-panel" aria-label="How the ion rocket works" data-workspace="thruster">
       <div class="story-intro">
         <p class="kicker">What is actually happening?</p>
         <h2>A rocket engine that pushes with electrically accelerated atoms</h2>
         <p>A chemical rocket creates a large force for a short time. This ion engine creates a tiny force, but it can keep pushing for weeks or months in space. That long burn gradually builds a large change in velocity.</p>
         <p class="plasma-definition"><b>Plasma</b> is a gas containing freely moving positive ions and electrons. The ionization chamber turns some of the neutral gas into plasma.</p>
       </div>
-      <div class="process-flow">
-        <article><span>1</span><strong>Feed xenon</strong><p>Neutral xenon gas enters the circular ionization chamber.</p></article>
-        <article><span>2</span><strong>Confine electrons and ionize</strong><p>The magnetic force bends fast electrons into circular paths. Repeated collisions knock electrons from neutral xenon: e⁻ + Xe → Xe⁺ + 2e⁻.</p></article>
-        <article><span>3</span><strong>Accelerate between the grids</strong><p>The electric field exists mainly between the positive screen grid and negative accelerator grid. Xe⁺ gains speed while crossing that gap.</p></article>
-        <article><span>4</span><strong>Produce thrust</strong><p>The ions shoot backward at tens of kilometers per second. Conservation of momentum pushes the spacecraft forward.</p></article>
-        <article><span>5</span><strong>Neutralize the plume</strong><p>Electrons are added to the outgoing beam so the spacecraft does not build up a large negative charge.</p></article>
+      <p class="engine-reading-guide"><b>Read the numbered cutaway from left to right.</b> The screen and accelerator are two separate perforated electrodes. The neutralizer sits outside the engine and releases electrons into the beam <b>after both grids</b>. These processes operate continuously while the engine runs.</p>
+      <div class="process-flow engine-stage-cards">
+        <article><span>1</span><strong>Gas feed · rear inlet</strong><p>Neutral xenon enters through the rear feed tube. It has not become an ion yet.</p></article>
+        <article><span>2</span><strong>Discharge plasma · inside</strong><p>The internal discharge cathode supplies electrons. Electron impacts knock electrons out of xenon atoms: e⁻ + Xe → Xe⁺ + 2e⁻. Magnets help confine chamber electrons.</p></article>
+        <article><span>3</span><strong>Screen grid · first electrode</strong><p>The first perforated grid borders the plasma. It is positive relative to the downstream beam and helps define the extraction boundary. Its holes line up with those in the accelerator.</p></article>
+        <article><span>4</span><strong>Accelerator grid · second electrode</strong><p>This grid is negative relative to the downstream beam. The electric field extracts and accelerates ions through the aligned holes; its negative bias also suppresses electron backstreaming.</p></article>
+        <article><span>5</span><strong>Ion beam · downstream</strong><p>Fast ions exit both grids. They slow slightly after the negative accelerator as they enter the downstream beam potential. Their outgoing momentum produces thrust on the spacecraft in the opposite direction.</p></article>
+        <article><span>6</span><strong>Neutralizer · external cathode</strong><p>A separate cathode injects electrons into the outgoing ion beam after the grids, balancing beam current and keeping the exhaust nearly charge-neutral. The plume still contains ions and electrons; they do not all instantly turn into neutral atoms.</p></article>
       </div>
+      <p class="engine-reading-guide"><b>Where does thrust happen?</b> As the engine accelerates and expels ions, the spacecraft receives the opposite momentum change. The orange thrust arrow points left; the blue exhaust arrow points right. The neutralizer balances charge rather than providing the main ion acceleration.</p>
       <!-- 2.7 — Ionization and magnetic confinement lesson
            Separate the collision that creates an ion from the magnetic force that bends electron paths.
       -->
-      <section class="ionization-lesson" aria-labelledby="ionizationTitle">
+      <details class="ionization-lesson"><summary>Explore ionization and magnetic confinement</summary><section aria-labelledby="ionizationTitle">
         <div class="lesson-heading">
           <p class="kicker">Zoom in: no chemistry knowledge needed</p>
           <h3 id="ionizationTitle">How does an ordinary gas atom become a positive ion?</h3>
@@ -1711,16 +1810,16 @@ body {
         </div>
         <div class="magnet-explainer">
           <div><strong>Without a magnetic field</strong><span class="straight-path">e⁻ ─────────→</span><p>The electron keeps moving mostly straight and can quickly leave the chamber.</p></div>
-          <div><strong>With a magnetic field</strong><span class="curved-path">e⁻ ↻</span><p>The moving electron feels a force toward its side. Its direction keeps turning, creating a circular path in this top view.</p></div>
+          <div><strong>With a magnetic field</strong><span class="curved-path">e⁻ ↻</span><p>The moving electron feels a force toward its side. Its direction keeps turning, creating curved motion through the chamber.</p></div>
           <div><strong>Why this helps</strong><span class="more-hits">e⁻ ↻ ·Xe ·Xe ·Xe</span><p>The longer curved path gives the electron more opportunities to collide with gas atoms.</p></div>
-          <p class="magnet-note"><b>Important:</b> The magnetic field mainly changes the electron’s direction, not its speed. A real three-dimensional path can be a spiral. This simulation shows the circular part from above. The orbit-radius number uses a representative electron energy of 25 eV, and the collision frequency is a qualitative teaching cue.</p>
+          <p class="magnet-note"><b>Important:</b> The magnetic field mainly changes the electron’s direction, not its speed. A real three-dimensional path can be a spiral. The cutaway depicts representative curved paths. Electron paths and collisions are illustrative; no plasma transport or collision-rate calculation is performed.</p>
         </div>
         <div class="collision-explanation">
           <strong>Why do repeated collision chances help?</strong>
           <p>An electron may miss an atom on one trip across the chamber. The magnetic field curves its path and keeps it inside longer. A longer path gives it more chances to collide with different xenon atoms. The magnet does not create the ion—the collision does.</p>
         </div>
         <p class="presentation-line"><b>Easy presentation line:</b> “The magnetic field gives moving electrons a sideways force, so their direction keeps turning into a curved path. This keeps them inside the chamber longer. When a fast electron hits a neutral xenon atom hard enough, it knocks one electron away. The xenon is then missing a negative charge, so it becomes a positive Xe⁺ ion.”</p>
-      </section>
+      </section></details>
       <div class="cause-grid">
         <div><b>Increase voltage</b><span>Faster ions → more exhaust velocity and thrust</span></div>
         <div><b>Increase mass flow</b><span>More ions expelled each second → more thrust</span></div>
@@ -1732,24 +1831,59 @@ body {
     <!-- 2.8 — Live performance readouts
          Report numerical outputs alongside their governing equations; JavaScript replaces the initial labels.
     -->
-    <section class="results" aria-label="Calculated performance">
-      <div class="section-title"><div><p class="kicker">Calculated performance</p><h2>What the settings produce</h2></div><p>Values update instantly from the Physics 2211 model.</p></div>
+    <section class="results" aria-label="Calculated performance" data-workspace="thruster">
+      <div class="section-title"><div><p class="kicker">Calculated performance</p><h2>What the settings produce</h2></div><p>Live estimates from the idealized ion-engine model.</p></div>
       <div class="metric-grid">
-        <article><p>Electric field</p><strong id="electricField">150 kV/m</strong><small>E = ΔV / d</small></article>
-        <article><p>Ion exhaust velocity</p><strong id="exhaustVelocity">46.8 km/s</strong><small>qΔV = ½mv²</small></article>
-        <article class="accent"><p>Thrust</p><strong id="thrust">65.5 mN</strong><small>F = ηṁvₑ</small></article>
-        <article><p>Specific impulse</p><strong id="specificImpulse">4,772 s</strong><small>Isp = vₑ / g₀</small></article>
-        <article><p>Spacecraft acceleration</p><strong id="acceleration">0.000131 m/s²</strong><small>a = F / M</small></article>
-        <article class="accent2"><p>Velocity gained</p><strong id="deltaV">340 m/s</strong><small>Δv ≈ at</small></article>
-        <article><p>Propellant consumed</p><strong id="propellant">5.18 kg</strong><small>m = ṁt</small></article>
-        <article><p>Distance added</p><strong id="distance">440,000 km</strong><small>Δx = ½at²</small></article>
+        <article class="accent"><p>Thrust</p><strong id="thrust"></strong><small>F = ηᵤṁvₑ</small></article>
+        <article><p>Ion exhaust speed</p><strong id="exhaustVelocity"></strong><small>vₑ = √(2qVbeam / mᵢ)</small></article>
+        <article><p>Effective specific impulse</p><strong id="specificImpulse"></strong><small>Isp = F / (ṁg₀)</small></article>
+        <article><p>Propellant consumed</p><strong id="propellant"></strong><small>Total supplied flow × burn time</small></article>
       </div>
+      <details style="margin-top:18px"><summary>Field estimate and constant-thrust mission estimates</summary><div class="metric-grid">
+        <article><p>Mean grid-gap field</p><strong id="electricField"></strong><small>E ≈ (Vbeam + 200 V) / d</small></article>
+        <article><p>Spacecraft acceleration</p><strong id="acceleration"></strong><small>a = F / M</small></article>
+        <article><p>Velocity gained</p><strong id="deltaV"></strong><small>Δv ≈ at</small></article>
+        <article><p>Distance added</p><strong id="distance"></strong><small>Δx = ½at²</small></article>
+      </div></details>
+      <p class="model-note">Ideal singly charged, parallel beam; constant spacecraft mass. Utilization includes total supplied propellant in this simplified model. No grid-current limit, erosion, power-supply limit or discharge losses are solved. Screen/plasma ≈ +Vbeam; accelerator bias fixed at −200 V relative to the downstream beam. Ions slightly decelerate after the negative grid; final speed depends on net beam voltage. Grid gap is an illustrative sweep, not a validated flight-engine geometry. Magnet strength only changes the illustration; it does not change calculated thrust. Electrical input power and overall electrical efficiency are not calculated.</p>
+      <details><summary>How the cutaway relates to a real engine · sources</summary><p>A discharge cathode supplies electrons. Magnet rings help retain them while collisions ionize the propellant. Aligned screen and accelerator apertures extract and focus ions. The external neutralizer supplies electrons so the outgoing beam is nearly charge-neutral; the beam still contains ions and electrons, rather than all ions immediately becoming atoms. Chamber, optics and cathode geometry are representative, not a dimensional replica of a specific flight unit.</p><p><a href="https://www.nasa.gov/wp-content/uploads/2015/08/ionpropfact_sheet_ps-01628.pdf" target="_blank" rel="noopener">NASA: Ion Propulsion</a> · <a href="https://descanso.jpl.nasa.gov/SciTechBook/series1/Goebel_05_Chap5_Grids.pdf" target="_blank" rel="noopener">JPL: Ion Thruster Accelerator Grids</a></p></details>
     </section>
 
+
+    <!-- 2.85 - THRUSTER POINTING GIMBAL: POINTING
+         Splits the calculated thrust by gimbal angle, then compares commanded angles with measured ones.
+    -->
+    <section class="pointing" id="pointing" aria-label="Thruster pointing" data-workspace="mission" hidden="hidden">
+      <p class="kicker">Pointing and control experiment</p><h2>Thruster Pointing Gimbal</h2>
+        <div class="mission-forecast"><h3>Full-burn comparison at the current angles</h3><p>These estimates assume the current force and direction stay constant for the complete burn. The live numbers above retain the actual steering history.</p><div class="point-table"><table><thead><tr><th></th><th>Straight</th><th>Steered</th></tr></thead><tbody id="steerValues"></tbody></table></div>
+          <p id="steerNote" aria-live="polite"></p>
+        </div><p>The sliders beside the spacecraft control this experiment. Here is why gimbaled ion thrust matters, followed by comparison with your physical Thruster Pointing Gimbal.<b>Steer the engine</b> sliders in this section tilt the simulated ion engine. Here is how its thrust splits up. The desk model makes no thrust, so it only tests pointing.</p>
+      <p>Orange is the thrust on the spacecraft. Blue is the exhaust. Not to scale.</p>
+
+      <h3>Why ion engines need steering</h3>
+      <ol>
+        <li><b>The beam sets the direction.</b> Ions leave one way and the spacecraft is pushed the other way. Tilt the grids and the push tilts too.</li>
+        <li><b>The push should go through the center of mass.</b> If it misses, it also twists the spacecraft. As xenon is used up, the center of mass can move, so the engine has to be re-aimed.</li>
+        <li><b>Tiny pushes add up.</b> Ion engines fire for days or months. An angle too small to notice on day one becomes a large sideways drift.</li>
+        <li><b>The electric part doesn't change.</b> Tilting the engine leaves the voltage, ion speed and total thrust the same. Only the direction changes.</li>
+      </ol>
+      <p>NASA's Dawn spacecraft did this for real. Its ion engines could tilt on two axes, the same idea as this gimbal. <a href="https://science.nasa.gov/mission/dawn/technology/navigating/">NASA: Dawn attitude control</a></p>
+
+      <h3>Compare with the real gimbal</h3><p>Only angles and response timing are measured on the unpowered bench model. Thrust and mission displacement below are calculated consequences under constant mass, constant bias and held-attitude assumptions. They are not measured thrust or orbital predictions. MPU-6050 yaw drifts without an external heading reference; record how yaw was calibrated.</p>
+      <p>Paste the Serial Monitor output from tests 1, 3 and 4. Lines that aren't data are skipped. Nothing leaves this page. Repeatability uses repeated hold means, not individual streaming samples. Settling is measured relative to the commanded target, using the sample timestamps; a constant measurement offset cannot count as successful settling. Records must include at least 300 ms after settling.</p>
+      <label for="logText">Gimbal log</label>
+      <textarea id="logText" spellcheck="false" placeholder="t_ms,test,rep,dir,target_pitch,..."></textarea>
+      <p>For yaw, type one mark per line: <b>rep, direction (U or D), commanded angle, straight chord distance from the zero mark in mm (not distance along an arc)</b>. Marks on the counterclockwise side are +, the others are −.</p>
+      <label for="yawRadius">Tip distance R from the yaw center</label> <input id="yawRadius" type="number" min="1" max="600" step="0.5"> mm
+      <textarea id="yawText" spellcheck="false" placeholder="1, U, -10, -26.1"></textarea>
+      <button id="compareBtn">Compare</button>
+      <div id="compareOut" aria-live="polite"></div>
+      <div class="point-plot" id="comparePlot"></div>
+    </section>
     <!-- 2.9 — Mission analysis
          The graph shows ideal velocity gain over time, connecting small thrust to a long-duration burn.
     -->
-    <section class="analysis-grid">
+    <section class="analysis-grid" data-workspace="thruster">
       <article class="chart-card">
         <div class="panel-heading compact"><div><p class="kicker">Mission analysis</p><h2>Velocity gained over time</h2></div><span id="chartRange">30-day burn</span></div>
         <canvas id="chartCanvas" width="800" height="300" aria-label="Velocity gained over time graph"></canvas>
@@ -1768,7 +1902,7 @@ body {
     </section>
   </main>
 
-  <footer><span>Ion Explorers Mission Simulator</span><span>Physics 2211 · Aerospace Engineering Adventure</span></footer>
+  <footer><span>Ion Explorers · Caleb Watkins</span><span>Ion propulsion · Spaceflight simulation · Experimental pointing validation</span></footer>
   <!-- PART 3 — JavaScript: physics model, rendering and interaction
        The script reads settings, calculates results, draws explanatory visuals and handles user input.
   -->
@@ -1847,9 +1981,9 @@ function calculate() {
     // Ion mass
     // Convert the selected species' mass from atomic mass units into kilograms.
     m = x.ion.amu * constants.amu,
-    // Electric field: E = voltage / grid gap
+    // Mean gap field uses beam voltage and fixed -200 V accelerator bias.
     // Model the field as uniform between the two grids (V/m).
-    E = x.V / x.d,
+    E = (x.V + 200) / x.d,
     // Energy conservation: qV = (1/2)mv²
     // Solve for ideal exhaust speed (m/s). At fixed voltage, grid gap alone does not change this speed.
     ve = Math.sqrt(2 * constants.e * x.V / m),
@@ -1878,10 +2012,10 @@ function calculate() {
     a,
     t,
     // Mission outputs
-    // Ideal specific impulse uses exit speed divided by standard gravity.
+    // Effective specific impulse includes total supplied propellant flow.
     // Velocity gain = a × t, propellant = mass flow × t, and added distance = 0.5 × a × t².
     // The distance is from constant acceleration alone, not a predicted orbital trajectory.
-    Isp: ve / constants.g0,
+    Isp: x.eta * ve / constants.g0,
     dv: a * t,
     prop: x.mdot * t,
     dist: .5 * a * t * t,
@@ -1987,387 +2121,77 @@ function drawArrow(x1, y1, x2, y2, color) {
 // Build the engine drawing from the current dimensions and control values.
 // Normalized settings and pixel positions scale the illustrations for the canvas;
 // the numerical physics outputs remain in calculate().
-function drawThruster(w, h, dt) {
-  const p = calculate(),
-    neutralName = p.ion.name.replace('⁺', ''),
-    cy = h * .52,
-    voltageNorm = (p.V - 250) / 4750,
-    gapNorm = (p.d - .002) / .028,
-    flowNorm = (p.mdot * 1e6 - .1) / 7.9,
-    fieldNorm = Math.max(0, Math.min(1, (Math.log10(p.E) - Math.log10(250 / .03)) / (Math.log10(5000 / .002) - Math.log10(250 / .03)))),
-    gx1 = w * .54,
-    gx2 = gx1 + w * (.055 + gapNorm * .095),
-    chamber = {
-    x: w * .10,
-    y: h * .27,
-    w: w * .40,
-    h: h * .50
-  };
-  ctx.fillStyle = '#030811';
-  ctx.fillRect(0, 0, w, h);
-  const glow = ctx.createRadialGradient(w * .43, cy, 18, w * .43, cy, w * .48);
-  glow.addColorStop(0, 'rgba(20,77,130,.30)');
-  glow.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, w, h);
-
-  // The two physical regions are intentionally separated by color, spacing, and labels.
-  ctx.fillStyle = '#11263a';
-  ctx.fillRect(chamber.x, chamber.y, chamber.w, chamber.h);
-  ctx.strokeStyle = '#4c789e';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(chamber.x, chamber.y, chamber.w, chamber.h);
-  ctx.fillStyle = `rgba(255,157,61,${.04+fieldNorm*.12})`;
-  ctx.fillRect(gx1 - w * .015, chamber.y, (gx2 - gx1) + w * .03, chamber.h);
-  ctx.strokeStyle = `rgba(255,190,100,${.25+fieldNorm*.55})`;
-  ctx.strokeRect(gx1 - w * .015, chamber.y, (gx2 - gx1) + w * .03, chamber.h);
-
-  // Xenon feed and neutral atoms inside the ionization chamber.
-  ctx.strokeStyle = '#89a2ba';
-  ctx.lineWidth = 10;
-  ctx.beginPath();
-  ctx.moveTo(w * .035, cy);
-  ctx.lineTo(chamber.x, cy);
-  ctx.stroke();
-  const gasDots = Math.round(3 + flowNorm * 9);
-  for (let i = 0;i < gasDots;i++) {
-    const x = chamber.x + w * (.035 + (i % 3) * .055),
-      y = chamber.y + h * (.12 + Math.floor(i / 3) * .095);
-    ctx.fillStyle = '#aab7c4';
-    ctx.beginPath();
-    ctx.arc(x, y, 5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#dce7f1';
-    ctx.font = '8px system-ui';
-    ctx.fillText(neutralName, x - 5, y + 3)
-  }
-
-  // Magnetic confinement: electrons follow closed circular paths because q(v × B) is perpendicular to v.
-  // Magnetic path visualization
-  // Scale a stylized curved path with field strength; at zero field use a straight path. The displayed path is not to scale.
-  const orbitCx = chamber.x + chamber.w * .64,
-    orbitCy = cy,
-    orbitScale = p.B ? Math.max(18, Math.min(48, 32 * (.02 / p.B))): 50;
-  ctx.strokeStyle = p.B ? 'rgba(255,157,61,.48)': 'rgba(255,157,61,.24)';
-  ctx.setLineDash([4, 4]);
-  ctx.beginPath();
-  if (p.B)ctx.ellipse(orbitCx, orbitCy, orbitScale, orbitScale * .62, 0, 0, Math.PI * 2);
-  else {
-    ctx.moveTo(orbitCx - 75, orbitCy);
-    ctx.lineTo(orbitCx + 75, orbitCy)
-  }
-  ctx.stroke();
-  ctx.setLineDash([]);
-  for (let i = 0;i < 4;i++) {
-    const angle = phase * (1.2 + p.B * 85) + i * Math.PI / 2,
-      ex = p.B ? orbitCx + Math.cos(angle) * orbitScale: orbitCx - 70 + ((phase * 55 + i * 36) % 140),
-      ey = p.B ? orbitCy + Math.sin(angle) * orbitScale * .62: orbitCy + (i - 1.5) * 9;
-    ctx.fillStyle = '#ff9d3d';
-    ctx.shadowColor = '#ff9d3d';
-    ctx.shadowBlur = 8;
-    ctx.beginPath();
-    ctx.arc(ex, ey, 3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0
-  }
-  if (running)phase += dt;
-
-  // Animated collision: an energetic electron knocks an electron from Xe, creating Xe+ and two free electrons.
-  // Illustrative electron-impact collision cycle
-  // Animate a neutral atom, incoming electron, and the two free electrons after impact.
-  // The timing is a qualitative teaching cue, not a computed collision cross section or plasma reaction rate.
-  const collisionRate = p.B === 0 ? .16: .35 + Math.min(.95, p.B / .08) * 1.4,
-    cycle = (phase * collisionRate) % 1,
-    hitX = chamber.x + chamber.w * .72,
-    hitY = cy;
-  const beforeHit = cycle < .45,
-    burst = beforeHit ? 0: Math.min((cycle - .45) / .35, 1),
-    incomingX = hitX - 76 + Math.min(cycle / .45, 1) * 70;
-  ctx.strokeStyle = 'rgba(120,160,194,.55)';
-  ctx.beginPath();
-  ctx.arc(hitX, hitY, 13, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.fillStyle = beforeHit ? '#aab7c4': p.ion.color;
-  ctx.shadowColor = beforeHit ? '#aab7c4': p.ion.color;
-  ctx.shadowBlur = 9;
-  ctx.beginPath();
-  ctx.arc(hitX, hitY, 7, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = '#fff';
-  ctx.font = '700 7px system-ui';
-  ctx.fillText(beforeHit ? neutralName: p.ion.name, hitX - 6, hitY + 3);
-  if (beforeHit) {
-    for (let i = 0;i < 2;i++) {
-      const a = phase * 2 + i * Math.PI,
-        ex = hitX + Math.cos(a) * 13,
-        ey = hitY + Math.sin(a) * 13;
-      ctx.fillStyle = '#ff9d3d';
-      ctx.beginPath();
-      ctx.arc(ex, ey, 2.5, 0, Math.PI * 2);
-      ctx.fill()
-    }
-    ctx.fillStyle = '#ff9d3d';
-    ctx.beginPath();
-    ctx.arc(incomingX, hitY, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#dfe9f3';
-    ctx.font = '8px system-ui';
-    ctx.fillText('fast e⁻', incomingX - 12, hitY - 8);
-    ctx.fillText('neutral atom', hitX - 22, hitY + 27)
-  }
-  else {
-    ctx.strokeStyle = `rgba(255,220,120,${1-burst})`;
-    ctx.lineWidth = 2;
-    for (let i = 0;i < 8;i++) {
-      const a = i * Math.PI / 4;
-      ctx.beginPath();
-      ctx.moveTo(hitX, hitY);
-      ctx.lineTo(hitX + Math.cos(a) * 18 * burst, hitY + Math.sin(a) * 18 * burst);
-      ctx.stroke()
-    }
-    const out1 = {
-      x: hitX + 10 + burst * 27,
-      y: hitY - 7 - burst * 17
-    },
-      out2 = {
-      x: hitX - 5 + burst * 22,
-      y: hitY + 8 + burst * 18
-    };
-    ctx.fillStyle = '#ff9d3d';
-    ctx.beginPath();
-    ctx.arc(out1.x, out1.y, 3, 0, Math.PI * 2);
-    ctx.arc(out2.x, out2.y, 3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#dfe9f3';
-    ctx.font = '8px system-ui';
-    ctx.fillText('incoming e⁻ continues', out1.x - 10, out1.y - 7);
-    ctx.fillText('knocked-out e⁻', out2.x - 8, out2.y + 12);
-    ctx.fillStyle = p.ion.color;
-    ctx.font = '700 8px system-ui';
-    ctx.fillText(`${p.ion.name}: one e⁻ missing`, hitX - 25, hitY + 29)
-  }
-
-  // Positive screen grid and negative accelerator grid. Electric field and acceleration exist between them.
-  ctx.strokeStyle = '#56d8ff';
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.moveTo(gx1, chamber.y + h * .02);
-  ctx.lineTo(gx1, chamber.y + chamber.h - h * .02);
-  ctx.stroke();
-  ctx.strokeStyle = '#ff9d3d';
-  ctx.beginPath();
-  ctx.moveTo(gx2, chamber.y + h * .04);
-  ctx.lineTo(gx2, chamber.y + chamber.h - h * .04);
-  ctx.stroke();
-  if ($('fieldToggle').checked) {
-    const arrowRows = 3 + Math.round(fieldNorm * 3);
-    for (let i = 0;i < arrowRows;i++) {
-      const y = chamber.y + h * (.10 + i * (.34 / Math.max(1, arrowRows - 1)));
-      drawArrow(gx1 + 6, y, gx2 - 7, y, `rgba(77,150,255,${.30+fieldNorm*.68})`)
-    }
-  }
-  // A tapered arrow grows toward the exit; equal-time ion positions spread farther apart.
-  const cueY = cy - h * .135,
-    startX = gx1 + 7,
-    endX = gx2 - 7,
-    arrowHead = Math.min(15, (endX - startX) * .25),
-    speedGradient = ctx.createLinearGradient(startX, 0, endX, 0);
-  speedGradient.addColorStop(0, 'rgba(66,217,255,.30)');
-  speedGradient.addColorStop(1, 'rgba(66,217,255,1)');
-  ctx.fillStyle = speedGradient;
-  ctx.shadowColor = p.ion.color;
-  ctx.shadowBlur = 10;
-  ctx.beginPath();
-  ctx.moveTo(startX, cueY - 2);
-  ctx.lineTo(endX - arrowHead, cueY - 7);
-  ctx.lineTo(endX - arrowHead, cueY - 12);
-  ctx.lineTo(endX, cueY);
-  ctx.lineTo(endX - arrowHead, cueY + 12);
-  ctx.lineTo(endX - arrowHead, cueY + 7);
-  ctx.lineTo(startX, cueY + 2);
-  ctx.closePath();
-  ctx.fill();
-  ctx.shadowBlur = 0;
-  [.05, .20, .48, .88].forEach((f, i) => {
-    const x = startX + (endX - startX) * f;
-    ctx.fillStyle = '#e9fbff';
-    ctx.strokeStyle = p.ion.color;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(x, cueY, 2.5 + i * .65, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke()
-  });
-
-  // Ion movement and grid acceleration
-  // Higher flow increases the rate of visual particle creation.
-  // Useful particles speed up between the drawn grids; scattered particles spread away.
-  // Pixel acceleration is intentionally scaled for visibility rather than set to physical qE/m.
-  if (running && Math.random() < .03 + flowNorm * .55)spawn(w, h, p);
-  const accel = (110 + p.V / 9) * (.01 / p.d);
-  particles.forEach(q => {
-    q.life += dt;
-    if (q.useful && q.x >= gx1 && q.x <= gx2)q.vx += accel * dt;
-    if (!q.useful) {
-      q.vx *= .997;
-      q.vy += Math.sin(q.life * 5) * 8 * dt
-    }
-    q.trail.push([q.x, q.y]);
-    if (q.trail.length > 18)q.trail.shift();
-    q.x += q.vx * dt;
-    q.y += q.vy * dt;
-    if ($('trailToggle').checked && q.trail.length > 1) {
-      ctx.strokeStyle = q.color + '55';
-      ctx.beginPath();
-      q.trail.forEach((pt, i) => i ? ctx.lineTo(...pt): ctx.moveTo(...pt));
-      ctx.stroke()
-    }
-    ctx.shadowBlur = q.useful ? 12: 0;
-    ctx.shadowColor = q.color;
-    ctx.fillStyle = q.color;
-    ctx.beginPath();
-    ctx.arc(q.x, q.y, q.useful ? 4: 3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0
-  });
-  particles = particles.filter(q => q.x < w + 20 && q.y > 0 && q.y < h);
-
-  // Exhaust plume
-  // Change the glow length and opacity with the controls so users can see the effects of voltage, beam fraction and flow.
-  const plumeEnd = gx2 + (w - gx2) * (.48 + voltageNorm * .52),
-    plume = ctx.createLinearGradient(gx2, 0, plumeEnd, 0);
-  plume.addColorStop(0, `rgba(66,217,255,${.06+p.eta*.34+flowNorm*.12})`);
-  plume.addColorStop(1, 'rgba(66,217,255,0)');
-  ctx.fillStyle = plume;
-  ctx.beginPath();
-  ctx.moveTo(gx2 + 5, cy - h * .10);
-  ctx.lineTo(plumeEnd, cy - h * (.10 + p.eta * .12 + flowNorm * .07));
-  ctx.lineTo(plumeEnd, cy + h * (.10 + p.eta * .12 + flowNorm * .07));
-  ctx.lineTo(gx2 + 5, cy + h * .10);
-  ctx.closePath();
-  ctx.fill();
-  // External neutralizer cathode adds electrons to the positive exhaust beam.
-  const neutralizerX = gx2 + w * .07,
-    neutralizerY = cy + h * .19;
-  ctx.fillStyle = '#26394d';
-  ctx.strokeStyle = '#62f2b2';
-  ctx.lineWidth = 2;
-  ctx.fillRect(neutralizerX - 13, neutralizerY - 7, 26, 14);
-  ctx.strokeRect(neutralizerX - 13, neutralizerY - 7, 26, 14);
-  ctx.fillStyle = '#62f2b2';
-  ctx.beginPath();
-  ctx.arc(neutralizerX, neutralizerY, 3, 0, Math.PI * 2);
-  ctx.fill();
-  for (let i = 0;i < 5;i++) {
-    const t = ((phase * .45 + i / 5) % 1),
-      ex = neutralizerX + t * w * .11,
-      ey = neutralizerY - t * h * .17;
-    ctx.globalAlpha = running ? .35 + t * .65: .45;
-    ctx.fillStyle = '#62f2b2';
-    ctx.shadowColor = '#62f2b2';
-    ctx.shadowBlur = 8;
-    ctx.beginPath();
-    ctx.arc(ex, ey, 2.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0
-  }
-  ctx.globalAlpha = 1;
-
-  // Live labels beside the engine
-  // Place calculated radius, exhaust speed and thrust near their corresponding physical stages.
-  function dataBox(x, y, bw, title, lines, color) {
-    ctx.fillStyle = 'rgba(4,12,24,.90)';
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1;
-    ctx.fillRect(x, y, bw, 54);
-    ctx.strokeRect(x, y, bw, 54);
-    ctx.fillStyle = color;
-    ctx.font = '700 10px system-ui';
-    ctx.fillText(title, x + 7, y + 14);
-    ctx.fillStyle = '#d8e6f4';
-    ctx.font = '10px system-ui';
-    lines.forEach((line, i) => ctx.fillText(line, x + 7, y + 29 + i * 14))
-  }
-  dataBox(w * .105, h * .075, w * .285, '1  IONIZATION CHAMBER', [p.B ? `MAGNET ON  •  e⁻ loop radius = ${fmt(p.electronRadius*1000,2)} mm`: 'MAGNET OFF  •  e⁻ travels straight', `e⁻ + ${neutralName} → ${p.ion.name} + 2e⁻`], '#ffb15b');
-  dataBox(w * .715, h * .075, w * .245, '3  EXIT / THRUST', [`${p.ion.name} speed = ${fmt(p.ve/1000,1)} km/s`, `Thrust = ${engineering(p.F,'N')}`], '#7cf0c8');
-  ctx.fillStyle = '#9eb3ca';
-  ctx.font = '700 10px system-ui';
-  ctx.fillText(`${neutralName} GAS FEED: ${fmt(p.mdot*1e6,1)} mg/s →`, w * .018, cy + h * .10);
-  ctx.fillStyle = '#8fa6bc';
-  ctx.font = '9px system-ui';
-  ctx.fillText(`curved path → more time inside → more ${neutralName} collisions → ${p.ion.name}`, chamber.x + w * .075, chamber.y + chamber.h - h * .035);
-  // Useful-beam meter
-  // Represent beam efficiency as ten symbols so percentage changes are easy to see.
-  const usefulCount = Math.round(p.eta * 10),
-    meterX = w * .72,
-    meterY = cy + h * .23;
-  ctx.fillStyle = '#c7d7e8';
-  ctx.font = '700 10px system-ui';
-  ctx.fillText(`USEFUL BEAM: ${usefulCount} OF 10 IONS`, meterX, meterY);
-  for (let i = 0;i < 10;i++) {
-    ctx.fillStyle = i < usefulCount ? p.ion.color: '#59636f';
-    ctx.beginPath();
-    ctx.arc(meterX + i * 13, meterY + 16, 4, 0, Math.PI * 2);
-    ctx.fill()
-  }
-  ctx.fillStyle = '#7f92a8';
-  ctx.font = '9px system-ui';
-  ctx.fillText('blue = useful beam   gray = scattered / wasted', meterX, meterY + 34);
-}
-// 3.9 — Original mission drawing
-// This earlier drawing function is retained for continuity; the themed replacement below is the active version at runtime.
-function drawMission(w, h, dt) {
-  const p = calculate();
-  ctx.fillStyle = '#02060d';
-  ctx.fillRect(0, 0, w, h);
-  seedStars(w, h);
-  stars.forEach(s => {
-    ctx.globalAlpha = s.a;
-    ctx.fillStyle = '#dceaff';
-    ctx.fillRect(s.x, s.y, s.r, s.r)
-  });
-  ctx.globalAlpha = 1;
-  phase += running ? dt * Math.min(8, 1 + p.a * 90000): 0;
-  const earthX = w * .14,
-    earthY = h * .55,
-    er = Math.min(w, h) * .15;
-  const eg = ctx.createRadialGradient(earthX - er * .35, earthY - er * .4, 3, earthX, earthY, er);
-  eg.addColorStop(0, '#70d9ff');
-  eg.addColorStop(.5, '#1762a5');
-  eg.addColorStop(1, '#082545');
-  ctx.fillStyle = eg;
-  ctx.beginPath();
-  ctx.arc(earthX, earthY, er, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(74,174,255,.22)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.ellipse(earthX, earthY, w * .38, h * .32, -.12, 0, Math.PI * 2);
-  ctx.stroke();
-  const sx = w * .57 + Math.min(w * .28, phase * 3),
-    sy = h * .46;
-  ctx.save();
-  ctx.translate(sx, sy);
-  ctx.fillStyle = '#b5c6d8';
-  ctx.fillRect(-25, -10, 50, 20);
-  ctx.fillStyle = '#315c91';
-  ctx.fillRect(-66, -18, 34, 36);
-  ctx.fillRect(32, -18, 34, 36);
-  ctx.fillStyle = '#ff9d3d';
-  ctx.beginPath();
-  ctx.moveTo(-28, -7);
-  ctx.lineTo(-58, 0);
-  ctx.lineTo(-28, 7);
-  ctx.fill();
-  ctx.restore();
-  drawArrow(w * .45, h * .72, w * .82, h * .72, '#42d9ff');
-  ctx.fillStyle = '#aabbd0';
-  ctx.font = '600 13px system-ui';
-  ctx.fillText('CONTINUOUS LOW-THRUST BURN', w * .49, h * .79);
-  ctx.fillStyle = '#6f849c';
-  ctx.font = '12px system-ui';
-  ctx.fillText(`Predicted Δv after ${fmt(p.days,1)} days: ${engineering(p.dv,'m/s')}`, w * .49, h * .85)
+// Three-quarter cutaway of a DC-discharge, two-grid ion engine.
+// Geometry, grid separation, particle size and time are deliberately magnified.
+// Side cutaway with dimensional hardware and individually identified ion optics.
+// Particles/time/grid separation are illustrative, not an ion-optics solution.
+function drawThruster(w,h,dt){
+ const p=calculate(),small=w<550;
+ if(running){phase+=dt;drawThruster.beamTime=(drawThruster.beamTime||0)+dt*p.ve/47000;}
+ const W=980,H=560,sx=w/W,sy=h/H;
+ ctx.save();ctx.scale(sx,sy);
+ ctx.fillStyle='#060d1a';ctx.fillRect(0,0,W,H);
+ // Match the Mission scene's dark space, foil panels and machined engine surfaces.
+ for(let i=0;i<45;i++){ctx.fillStyle=i%4?'#16273b':'#536782';ctx.fillRect((i*173+39)%970,(i*79+16)%550,i%4?1:2,1)}
+ const rect=(x,y,ww,hh,c,r=0)=>{ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);ctx.fill()};
+ const stroke=(pts,c,l=1)=>{ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(...q):ctx.moveTo(...q));ctx.strokeStyle=c;ctx.lineWidth=l;ctx.stroke()};
+ const ellipse=(x,y,rx,ry,c,edge)=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();if(edge){ctx.strokeStyle=edge;ctx.lineWidth=2;ctx.stroke()}};
+ const dot=(x,y,c,r=2)=>ellipse(x,y,r,r,c);
+ const text=(t,x,y,c='#dce7f3',size=13,weight=500)=>{ctx.font=`${weight} ${small?size+3:size}px system-ui`;ctx.fillStyle=c;ctx.fillText(t,x,y)};
+ const metal=ctx.createLinearGradient(0,185,0,365);metal.addColorStop(0,'#7890a6');metal.addColorStop(.12,'#334c64');metal.addColorStop(.5,'#111f32');metal.addColorStop(.85,'#3a5066');metal.addColorStop(1,'#8294a3');
+ const foil=ctx.createLinearGradient(0,176,0,380);foil.addColorStop(0,'#f3d38c');foil.addColorStop(.45,'#6b4b24');foil.addColorStop(1,'#c6a25e');
+ text('ION EXPLORERS / ENGINE ANATOMY',28,31,'#c7d7eb',14,700);
+ text(`${p.ion.name.replace('⁺','')} · ${fmt(p.ve/1000,1)} km/s · ${engineering(p.F,'N')}`,28,58,'#78d9fa',13,600);
+ // Cutaway: the enclosing cylinder is shown as upper/lower shell strips.
+ rect(175,181,381,195,metal,17);ellipse(177,278,28,97,'#25394c','#7e91a4');
+ rect(193,197,354,159,'#0b2135',10);
+ const plasma=ctx.createRadialGradient(384,277,4,384,277,156);plasma.addColorStop(0,'rgba(60,168,232,.34)');plasma.addColorStop(1,'rgba(25,81,133,.02)');rect(201,202,342,150,plasma,8);
+ rect(192,178,351,15,foil,4);rect(192,361,351,15,foil,4);
+ for(let i=0;i<12;i++){stroke([[201+i*28,179],[210+i*28,188]],'#ead19b',1);stroke([[202+i*28,365],[214+i*28,375]],'#69502e',1)}
+ [233,369,508].forEach(x=>{rect(x,183,15,15,'#b8774b',3);rect(x,354,15,15,'#b8774b',3);});
+ // Neutral feed pipe enters at the rear; discharge cathode is a separate fitting.
+ rect(74,259,113,16,'#71899a',5);rect(73,262,114,5,'#d6d8c5',2);
+ rect(152,313,91,16,'#8995a0',3);rect(225,310,24,22,'#d2aa67',3);
+ for(let i=0;i<11;i++){const t=(phase*.30+i/11)%1;dot(90+t*215,267+Math.sin(i*3)*8,'#e8be79',3)}
+ // Representative plasma: neutrals (gold), ions (blue), electrons (green).
+ for(let i=0;i<43;i++){const t=(phase*.09+i*.618)%1;dot(253+t*280,218+((i*41)%121),i%5?'#7adcf9':'#e3bc7c',i%5?2:3)}
+ for(let j=0;j<3;j++){const pts=[],rad=p.B?Math.max(6,24/(1+p.B*28)):0;for(let i=0;i<70;i++){const t=i/69;pts.push([247+t*260,245+j*30+Math.sin(t*22+phase*2+j)*rad]);}stroke(pts,'rgba(113,240,177,.38)');const t=(phase*.3+j*.31)%1;dot(247+t*260,245+j*30+Math.sin(t*22+phase*2+j)*rad,'#a1f8cd',2.5)}
+ // One explicit electron-impact event; incoming and liberated electrons remain visible.
+ const hit=(phase*.5)%1;
+ dot(391,257,hit<.5?'#e8be79':'#74dffc',5);
+ if(hit<.5)dot(344+hit*94,257,'#9bffca',3);
+ else {let q=(hit-.5)*2;dot(391+q*57,257-q*25,'#9bffca',3);dot(391+q*57,257+q*25,'#9bffca',3)}
+ // Spatially separate screen and accelerator; the expanded gap exposes the field.
+ const screenX=568,accelX=627+(p.d*1000-10)*.7;
+ rect(551,186,12,184,'#728496',4);
+ const grid=(x,c,holes)=>{const m=ctx.createLinearGradient(x-8,0,x+18,0);m.addColorStop(0,'#1e2c3e');m.addColorStop(.5,c);m.addColorStop(1,'#61778a');ellipse(x,278,17,100,m,c);for(let y=202;y<=354;y+=17){ellipse(x+3,y,5,holes,'#081629',c);};rect(x-5,174,10,12,c,2);rect(x-5,370,10,12,c,2)};
+ // Field arrows live only in the space between the two optics.
+ for(let y=219;y<355;y+=31)drawArrow(screenX+19,y,accelX-19,y,'rgba(255,185,90,.65)');
+ grid(screenX,'#f0c478',6);grid(accelX,'#99bdd5',4);
+ text('+',screenX-6,167,'#f4c97a',19,700);text('−',accelX-6,167,'#aad7f1',19,700);
+ // Ions visibly cross the aligned apertures and gain speed in the gap.
+ for(let j=-3;j<=3;j++){const t=((drawThruster.beamTime||0)*.48+j*.19+3)%1;const eased=t*t;dot(532+eased*(accelX+17-532),270+j*17,'#87e9ff',2.5);}
+ // Beam begins at accelerator apertures. Electrons join only downstream of them.
+ const beamStart=accelX+17,beamEnd=945;
+ for(let j=-3;j<=3;j++){const yy=270+j*17;stroke([[beamStart,yy],[beamEnd,yy+j*4]],'rgba(77,192,245,.17)',5);const n=Math.max(2,Math.round(p.mdot*1e6*p.eta*2));for(let i=0;i<n;i++){let t=((drawThruster.beamTime||0)*.55+i/n+j*.17+2)%1;dot(beamStart+t*(beamEnd-beamStart),yy+t*j*4,'#84e8ff',2.5)}}
+ // Neutralizer cathode mounted outside chamber; angled electron stream joins plume.
+ rect(641,149,71,24,metal,6);ellipse(712,161,7,12,'#8eaeaa','#c4e5d6');stroke([[651,173],[651,185],[627,185]],'#8295a7',5);
+ for(let i=0;i<20;i++){let t=(phase*.62+i/20)%1;dot(718+t*215,164+102*Math.sin(t*Math.PI/2),'#86f1b2',2.5)}
+ // Force is a reaction to momentum transfer, not an additional downstream stage.
+ drawArrow(423,407,224,407,'#ffbb74');text('SPACECRAFT THRUST',238,436,'#ffbf7f',13,700);
+ drawArrow(776,366,924,366,'#78defd');text('EXHAUST MOMENTUM',739,392,'#78defd',12,700);
+ // Numbered leader lines terminate at the exact component being described.
+ const call=(n,title,x,y,tx,ty,c,sub)=>{stroke([[x+8,y+17],[x+8,y+29],[tx,ty]],c,1.3);dot(tx,ty,c,3);rect(x-3,y-15,22,22,'#10243a',5);text(String(n),x+3,y+1,c,12,700);text(small?({'DISCHARGE PLASMA':'PLASMA','NEUTRALIZER':'NEUTRALIZER','SCREEN GRID':'SCREEN GRID'}[title]||title):title,x+26,y+1,c,13,700);if(!small&&sub)text(sub,x+26,y+21,'#a8bbce',11)};
+ call(1,'GAS FEED',26,119,118,258,'#e8be79','Neutral propellant enters');
+ call(2,'DISCHARGE PLASMA',242,103,372,231,'#7ddff7','Electron impacts create ions');
+ call(3,'SCREEN GRID',466,103,568,197,'#f1c478','Positive relative to exhaust');
+ call(4,small?'ACCEL GRID':'ACCELERATOR GRID',590,456,accelX,330,'#add3ed','Negative extraction electrode');
+ call(5,'ION BEAM',793,456,823,304,'#7ddff7','Ions carry momentum away');
+ call(6,'NEUTRALIZER',735,103,694,150,'#8cebb6','Electrons join after both grids');
+ text('Discharge cathode → supplies chamber electrons',164,472,'#9bceb5',11);
+ text('1  Feed   →   2  Ionize   →   3–4  Extract & accelerate   →   5–6  Beam + electrons',28,518,'#cfdeeb',13,600);
+ text('Enlarged grid gap • slowed particles • representative cutaway, not a flight-unit drawing',28,545,'#8da6bd',11);
+ ctx.restore();
 }
 // 3.10 — Animation loop
 // Update the canvas size, cap the time step, render the selected view, and schedule the next frame.
@@ -2444,113 +2268,6 @@ function drawChart(p) {
   g.fill()
 }
 
-// 3.12 — Themed spacecraft mission view (active renderer)
-// Replace the earlier mission drawing with the adventure-style spacecraft.
-// Exhaust points backward and the motion arrow points forward, demonstrating opposite momentum.
-// The path and timing are illustrative; they do not solve orbital mechanics.
-drawMission = function(w, h, dt) {
-  const p = calculate();
-  ctx.fillStyle = '#02060d';
-  ctx.fillRect(0, 0, w, h);
-  seedStars(w, h);
-  stars.forEach(s => {
-    ctx.globalAlpha = s.a;
-    ctx.fillStyle = '#dceaff';
-    ctx.fillRect(s.x, s.y, s.r, s.r)
-  });
-  ctx.globalAlpha = 1;
-  phase += running ? dt * Math.min(8, 1 + p.a * 90000): 0;
-  const earthX = w * .12,
-    earthY = h * .62,
-    er = Math.min(w, h) * .14;
-  const eg = ctx.createRadialGradient(earthX - er * .35, earthY - er * .4, 3, earthX, earthY, er);
-  eg.addColorStop(0, '#70d9ff');
-  eg.addColorStop(.5, '#1762a5');
-  eg.addColorStop(1, '#082545');
-  ctx.fillStyle = eg;
-  ctx.beginPath();
-  ctx.arc(earthX, earthY, er, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(74,174,255,.22)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.ellipse(earthX, earthY, w * .42, h * .32, -.12, 0, Math.PI * 2);
-  ctx.stroke();
-  const sx = w * .57 + Math.min(w * .25, phase * 2.6),
-    sy = h * .43,
-    scale = Math.max(.7, Math.min(1.15, w / 850));
-  ctx.save();
-  ctx.translate(sx, sy);
-  ctx.scale(scale, scale);
-  const plume = ctx.createLinearGradient(-130, 0, -35, 0);
-  plume.addColorStop(0, 'rgba(66,217,255,0)');
-  plume.addColorStop(.65, 'rgba(66,217,255,.35)');
-  plume.addColorStop(1, 'rgba(255,255,255,.9)');
-  ctx.fillStyle = plume;
-  ctx.beginPath();
-  ctx.moveTo(-38, -12);
-  ctx.lineTo(-145, -34);
-  ctx.lineTo(-145, 34);
-  ctx.lineTo(-38, 12);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#f04a4e';
-  ctx.strokeStyle = '#ffcf47';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(-38, -27);
-  ctx.lineTo(40, -27);
-  ctx.quadraticCurveTo(82, -22, 106, 0);
-  ctx.quadraticCurveTo(82, 22, 40, 27);
-  ctx.lineTo(-38, 27);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#8d213c';
-  ctx.fillRect(-48, -18, 14, 36);
-  ctx.strokeRect(-48, -18, 14, 36);
-  ctx.fillStyle = '#42d9ff';
-  ctx.beginPath();
-  ctx.arc(-49, 0, 9, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#2b61d1';
-  ctx.strokeStyle = '#ffd34e';
-  ctx.fillRect(-18, -70, 68, 36);
-  ctx.strokeRect(-18, -70, 68, 36);
-  ctx.fillRect(-18, 34, 68, 36);
-  ctx.strokeRect(-18, 34, 68, 36);
-  ctx.strokeStyle = '#6fa4dd';
-  for (let x = -10;x < 48;x += 14) {
-    ctx.beginPath();
-    ctx.moveTo(x, -70);
-    ctx.lineTo(x, -34);
-    ctx.moveTo(x, 34);
-    ctx.lineTo(x, 70);
-    ctx.stroke()
-  }
-  ctx.fillStyle = '#ffd34e';
-  ctx.fillRect(22, -13, 44, 26);
-  ctx.fillStyle = '#7be2ff';
-  ctx.beginPath();
-  ctx.arc(74, 0, 14, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.fillStyle = '#174b80';
-  ctx.beginPath();
-  ctx.arc(78, 0, 7, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-  drawArrow(w * .42, h * .76, w * .82, h * .76, '#42d9ff');
-  ctx.fillStyle = '#aabbd0';
-  ctx.font = '700 13px system-ui';
-  ctx.fillText('FORWARD MOTION — REACTION TO IONS FIRED BACKWARD', w * .37, h * .83);
-  ctx.fillStyle = '#6f849c';
-  ctx.font = '12px system-ui';
-  ctx.fillText(`Continuous thrust: ${engineering(p.F,'N')}  •  ${fmt(p.days,1)}-day Δv: ${engineering(p.dv,'m/s')}`, w * .41, h * .89);
-};
-
 // 3.13 — Control explanations
 // Give immediate plain-language cause-and-effect feedback for each setting.
 const simpleMessages = {
@@ -2558,7 +2275,7 @@ const simpleMessages = {
   voltage: 'Watch the field arrows and plume: more voltage makes ions leave faster and increases thrust.',
   spacing: 'Watch the orange and blue grids move. A wider gap makes the electric field weaker, but the same voltage still gives each ideal ion the same total energy.',
   massFlow: 'Watch the xenon dots and beam: more gas sends more ions through the engine each second, so thrust increases.',
-  efficiency: 'Watch the 10 dots: a higher percent turns more gray wasted ions into blue useful-beam ions.',
+  efficiency: 'Higher utilization sends more of the supplied propellant into the ion beam, increasing thrust. This does not represent electrical efficiency.',
   magneticField: 'A magnetic field gives each moving electron a sideways force. That keeps turning its direction into a curved path, so it stays longer and gets more chances to hit xenon.',
   craftMass: 'A heavier rocket is harder to speed up with the same thrust.',
   burnDays: 'Pushing for more days gives the rocket a bigger change in speed.'
@@ -2575,7 +2292,9 @@ document.querySelectorAll('.view-btn').forEach(b => b.onclick = () => {
   document.querySelectorAll('.view-btn').forEach(x => x.classList.toggle('active', x === b));
   view = b.dataset.view;
   $('canvasLegend').style.display = view === 'thruster' ? 'flex': 'none';
-  particles = []
+  particles = [];
+  setWorkspace(view);
+  drawChart(calculate())
 });
 // 3.14 — Playback, reset and default controls
 // Toggle playback status; the following handlers step the visualization and return it to a known state.
@@ -2623,6 +2342,338 @@ addEventListener('resize', () => {
 });
 update();
 requestAnimationFrame(frame);
+
+// 3.16 - Thruster Pointing Gimbal: pointing model and comparison with the physical gimbal
+const Pointing = (() => {
+  const rad = Math.PI / 180;
+  const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+  const sd = a => { const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); };
+  const median = a => { const b = [...a].sort((x, y) => x - y), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
+  // Thrust points opposite the exhaust. forward: along the untilted thrust line.
+  function split(F, pitch, yaw) {
+    const p = pitch * rad, y = yaw * rad;
+    return { forward: F * Math.cos(p) * Math.cos(y), side: -F * Math.cos(p) * Math.sin(y), vertical: -F * Math.sin(p) };
+  }
+  // Servo shaft travel depends on the actual linkage and calibration, not gimbal angle alone.
+  const servo = g => null; // No calibrated linkage model has been provided.
+  // Repeated holds: rows {rep, dir, target, got}
+  function holds(rows) {
+    if (!rows.length) return null;
+    const holdGroups = {};
+    rows.forEach(r => (holdGroups[r.target + '|' + r.dir + '|' + r.rep] ||= []).push(r.got));
+    const perHold = Object.entries(holdGroups).map(([key, values]) => {
+      const [target, dir, rep] = key.split('|');
+      return {target: Number(target), dir, rep: Number(rep), got: mean(values)};
+    });
+    const groups = {};
+    perHold.forEach(r => (groups[r.target + '|' + r.dir] ||= []).push(r.got));
+    const targets = [...new Set(perHold.map(r => r.target))].sort((a,b)=>a-b);
+    const table = targets.map(target => {
+      const U=groups[target+'|U'], D=groups[target+'|D'], all=[...(U||[]),...(D||[])];
+      return {target, got:mean(all), error:mean(all)-target, play:U&&D?mean(D)-mean(U):null};
+    });
+    const spread=Object.values(groups).filter(g=>g.length>1).map(sd);
+    const plays=table.map(r=>r.play).filter(v=>v!==null);
+    return {n:perHold.length, samples:rows.length, table,
+      worst:Math.max(...perHold.map(r=>Math.abs(r.got-r.target))),
+      meanAbs:mean(perHold.map(r=>Math.abs(r.got-r.target))),
+      bias:mean(perHold.map(r=>r.got-r.target)),
+      repeat:spread.length?Math.max(...spread):null,
+      play:plays.length?Math.max(...plays.map(Math.abs)):null};
+  }
+  function parseLog(text) {
+    const out = [];
+    text.split(/\r?\n/).forEach(line => {
+      const c = line.trim().split(',');
+      if (c.length !== 11 || !/^\d+$/.test(c[0]) || c.slice(8).some(v => v === '')) return;
+      const n = c.map(Number);
+      if ([0, 2, 4, 5, 8, 9, 10].some(i => c[i].trim() === '' || !Number.isFinite(n[i])) || n[0] < 0) return;
+      out.push({ t: n[0], test: c[1], rep: n[2], dir: c[3], tp: n[4], ty: n[5], acc: n[8], est: n[9], yaw: n[10] });
+    });
+    return out;
+  }
+  // Observed settling: from the first sample of the final command segment, within 0.5 degree of the target for at least 300 ms. Resolution depends on sample timing.
+  function settling(rows, key) {
+    const times=[], unsettled=[];let incomplete=0;
+    const targetKey=key==='yaw'?'ty':'tp';
+    [...new Set(rows.map(r=>r.rep))].forEach(rep=>{
+      let samples=rows.filter(r=>r.rep===rep).sort((a,b)=>a.t-b.t);
+      if(samples.length<2){incomplete++;return;}
+      let start=0;
+      for(let i=1;i<samples.length;i++) if(Math.abs(samples[i][targetKey]-samples[i-1][targetKey])>.001)start=i;
+      samples=samples.slice(start);
+      if(samples.length<2 || samples.at(-1).t-samples[0].t<300){incomplete++;return;}
+      const target=samples.at(-1)[targetKey], t0=samples[0].t, end=samples.at(-1).t;
+      let lastOutside=-1;
+      samples.forEach((r,i)=>{if(Math.abs(r[key]-target)>.5)lastOutside=i;});
+      const firstStable=samples[lastOutside+1];
+      if(!firstStable || end-firstStable.t<300)unsettled.push(rep);
+      else times.push(firstStable.t-t0);
+    });
+    return times.length||unsettled.length||incomplete?{median:times.length?median(times):null,max:times.length?Math.max(...times):null,n:times.length,unsettled:unsettled.length,incomplete}:null;
+  }
+  function yawMarks(text, R) {
+    const rows = [], bad = [];
+    text.split(/\r?\n/).forEach((line, i) => {
+      if (!line.trim()) return;
+      const c = line.split(',').map(v => v.trim().replace('−', '-')), rep = +c[0], dir = (c[1] || '').toUpperCase(), target = +c[2], chord = +c[3];
+      if (c.length !== 4 || !c[0] || !c[2] || !c[3] || !/^[UD]$/.test(dir) || ![rep, target, chord].every(Number.isFinite) || !(Math.abs(chord) < 2 * R)) { bad.push(i + 1); return; }
+      rows.push({ rep, dir, target, got: 2 * Math.asin(chord / (2 * R)) / rad });
+    });
+    return { rows, bad };
+  }
+  // Mission effect. Held: velocity change splits. Free: off-center thrust turns a uniform cube, I = M s^2 / 6.
+  function mission(c, pitch, yaw, L, width) {
+    const s = split(c.F, pitch, yaw), I = c.M * width * width / 6, side = Math.hypot(s.side, s.vertical);
+    return { ...s, sideAll: side, dvF: s.forward / c.M * c.t, dvS: side / c.M * c.t, drift: .5 * side / c.M * c.t * c.t,
+      torque: side * L, alphaPitch: c.F * Math.sin(pitch * rad) * L / I, alphaYaw: c.F * Math.cos(pitch * rad) * Math.sin(yaw * rad) * L / I, I };
+  }
+  return { mission, split, servo, holds, parseLog, settling, yawMarks };
+})();
+
+// Continuous mission translation. Gimbal angles follow the bench convention:
+// positive pitch tips exhaust up, so spacecraft force has a negative Z component.
+function thrustDirection(pitch,yaw){const p=pitch*Math.PI/180,y=yaw*Math.PI/180;return [Math.cos(p)*Math.cos(y),-Math.cos(p)*Math.sin(y),-Math.sin(p)];}
+function integrateFlight(state,acceleration,dt){return {time:state.time+dt,position:state.position.map((r,i)=>r+state.velocity[i]*dt+.5*acceleration[i]*dt*dt),velocity:state.velocity.map((v,i)=>v+acceleration[i]*dt)};}
+function getMissionPhysics(){const c=calculate(),p=+$('pitchDeg').value,y=+$('yawDeg').value;return {...c,pitch:p,yaw:y,direction:$('applyGimbalMission').checked?thrustDirection(p,y):[1,0,0]};}
+let mission,baseline,missionHistory,missionScaleDistance,missionThrust=true;
+function initialMissionSpeed(){return Math.max(0,Math.min(10000,Number($('initialSpeed').value)||0));}
+function resetMission(){
+ const initial=initialMissionSpeed(),c=calculate();
+ mission={time:0,position:[0,0,0],velocity:[initial,0,0]};baseline={time:0,position:[0,0,0],velocity:[initial,0,0]};
+ missionHistory=[{r:[0,0,0],b:[0,0,0]}];
+ missionScaleDistance=Math.max(1000,initial*c.t+.5*c.a*c.t*c.t);missionThrust=true;
+ $('coastBtn').setAttribute('aria-pressed','false');$('coastBtn').textContent='Coast';updatePointing();
+}
+function advanceMission(seconds){
+ const c=getMissionPhysics(),dt=Math.max(0,Math.min(seconds,c.t-mission.time));if(!dt)return;
+ const a=missionThrust?c.a:0;
+ mission=integrateFlight(mission,c.direction.map(n=>a*n),dt);
+ baseline=integrateFlight(baseline,[a,0,0],dt);
+ missionHistory.push({r:[...mission.position],b:[...baseline.position]});
+ if(missionHistory.length>1600)missionHistory=missionHistory.filter((_,i,h)=>i%2===0||i===h.length-1);
+ if(mission.time>=c.t-.000001){running=false;$('runBtn').textContent='▶ Run';$('statusText').textContent='Mission complete · Run to repeat';}
+}
+function updateMissionTelemetry(){
+ const c=getMissionPhysics();
+ $('missionTime').textContent=`${fmt(mission.time/86400,2)} / ${fmt(c.days,1)} days`;
+ $('missionDV').textContent=mission.velocity.map((v,i)=>fmt(v-(i?0:initialMissionSpeed()),1)).join(' · ');
+ $('missionPosition').textContent=mission.position.map(r=>fmt(r/1000,1)).join(' · ');
+ $('missionLiveNote').textContent=`${missionThrust?'Thrust on':'Coasting: velocity is preserved'}. ${$('applyGimbalMission').checked?'The mission uses the current gimbal direction.':'The mission is isolated from the gimbal: force points forward.'} Changing an angle preserves the current position and velocity. Reset begins a fresh run. Bench seconds and compressed mission days are different time scales.`;
+}
+
+// Actual 3D geometry projected from one fixed three-quarter camera.
+// Translation uses the integrated mission state; local mesh units are illustrative.
+function missionProject(v,mode){
+ if(mode==='side')return [v[0],-v[2],v[1]];
+ if(mode==='top')return [v[0],v[1],v[2]];
+ const az=-.61,el=.52;
+ return [Math.cos(az)*v[0]-Math.sin(az)*v[1],Math.sin(el)*(Math.sin(az)*v[0]+Math.cos(az)*v[1])-Math.cos(el)*v[2],Math.cos(el)*(Math.sin(az)*v[0]+Math.cos(az)*v[1])+Math.sin(el)*v[2]];
+}
+function missionScreen(position,w,h,mode,cameraPosition=mission.position){
+ const ppm=.64*w/missionScaleDistance,p=missionProject(position,mode),c=missionProject(cameraPosition,mode);
+ return [w*.49+(p[0]-c[0])*ppm+.10*w*Math.tanh(c[0]*ppm/(.5*w)),h*.48+(p[1]-c[1])*ppm+.13*h*Math.tanh(c[1]*ppm/(.35*h))];
+}
+function drawMission(w,h,dt){
+ if(running)advanceMission(dt*calculate().t/24);
+ const p=getMissionPhysics(),mode=$('missionProjection').value||'perspective',small=w<520;
+ updateMissionTelemetry();
+ ctx.fillStyle='#02060d';ctx.fillRect(0,0,w,h);seedStars(w,h);
+ const ppm=.64*w/missionScaleDistance,camera=missionProject(mission.position,mode);
+ for(const star of stars){ctx.globalAlpha=star.a;ctx.fillStyle='#dceaff';ctx.fillRect(((star.x-camera[0]*ppm*.15)%w+w)%w,((star.y-camera[1]*ppm*.15)%h+h)%h,star.r,star.r);}
+ ctx.globalAlpha=1;
+ const ex=w*.10-camera[0]*ppm*.13,ey=h*.75-camera[1]*ppm*.13,er=Math.min(w,h)*.12;
+ const eg=ctx.createRadialGradient(ex-er*.3,ey-er*.4,1,ex,ey,er);eg.addColorStop(0,'#74dfff');eg.addColorStop(.55,'#155a9d');eg.addColorStop(1,'#07243d');ctx.fillStyle=eg;ctx.beginPath();ctx.arc(ex,ey,er,0,2*Math.PI);ctx.fill();
+ function path(points,color,dash,width=2){ctx.save();ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();points.forEach((r,i)=>{const q=missionScreen(r,w,h,mode);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.stroke();ctx.restore();}
+ path(missionHistory.map(s=>s.b),'#596b87',[5,6],1.5);
+ path(missionHistory.map(s=>s.r),'#42d9ff',[],2.5);
+ // Look-ahead changes immediately with the command. It is distinctly dashed,
+ // and never replaces the measured-in-model flight history or changes its scale.
+ const future=[],horizon=Math.min(p.t-mission.time,p.t*.5),acc=p.direction.map(n=>(missionThrust?p.a:0)*n);
+ for(let i=0;i<=48;i++)future.push(integrateFlight(mission,acc,horizon*i/48).position);
+ if(horizon>0)path(future,'#ffbb69',[5,6],2);
+ const [sx,sy]=missionScreen(mission.position,w,h,mode),scale=Math.max(40,Math.min(105,w/8.6));
+ const project=v=>{const q=missionProject(v,mode);return [sx+q[0]*scale,sy+q[1]*scale,q[2]];};
+ const add=(a,b)=>a.map((n,i)=>n+b[i]),mul=(a,k)=>a.map(n=>n*k),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>mul(a,1/Math.hypot(...a));
+ const faces=[];
+ function face(v,color,edge='#294d6a'){faces.push({v,color,edge,depth:v.reduce((n,a)=>n+missionProject(a,mode)[2],0)/v.length});}
+ function box(x0,x1,y0,y1,z0,z1,colors,edge){
+ const v=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+ [[0,1,2,3],[4,5,6,7],[0,1,5,4],[3,2,6,7],[0,3,7,4],[1,2,6,5]].forEach((ix,i)=>face(ix.map(k=>v[k]),colors[i%colors.length],edge));
+ }
+ // Solar arrays are genuine 3D boxes, with visible cells on their upper faces.
+ for(const side of [-1,1]){
+ const ya=side<0?-1.8:.62,yb=side<0?-.62:1.8;
+ box(-.43,.48,ya,yb,-.055,.015,['#102e68','#2c6bbd','#194486'],'#d6b75f');
+ for(let i=1;i<5;i++){
+ const y=ya+(yb-ya)*i/5;face([[-.43,y,.02],[.48,y,.02],[.48,y+.014,.02],[-.43,y+.014,.02]],'#7aa6da','#7aa6da');
+ }
+ box(-.08,.08,side<0?-.65:.35,side<0?-.35:.65,-.06,.06,['#6f819b','#b8c8d9']);
+ }
+ box(-.8,.65,-.35,.35,-.26,.26,['#7d2440','#f95760','#a82d43','#d94050','#852a42','#f46b65'],'#f8d15b');
+ const nose=[.7,0,0],tip=[1.2,0,0],corners=[[.65,-.35,-.26],[.65,.35,-.26],[.65,.35,.26],[.65,-.35,.26]];
+ for(let i=0;i<4;i++)face([corners[i],corners[(i+1)%4],tip],i<2?'#bb354d':'#f96b62','#f8d15b');
+ box(-.34,.25,.351,.37,-.10,.12,['#ffd25a'],'#ffe59a');
+ // A circular blue window on the visible side of the body.
+ face(Array.from({length:20},(_,i)=>{const a=i/20*2*Math.PI;return [.48+.13*Math.cos(a),.375,.05+.13*Math.sin(a)]}),'#73dfff','#edfaff');
+ const pivot=[-.86,0,0],axis=mul(p.direction,-1),u=unit(cross(axis,[0,0,1])),v=cross(axis,u);
+ const ring=(center,r)=>Array.from({length:20},(_,i)=>add(center,add(mul(u,r*Math.cos(i/20*2*Math.PI)),mul(v,r*Math.sin(i/20*2*Math.PI)))));
+ const front=ring(pivot,.18),backCenter=add(pivot,mul(axis,.45)),back=ring(backCenter,.23);
+ for(let i=0;i<20;i++)face([front[i],front[(i+1)%20],back[(i+1)%20],back[i]],i%3?'#8699b1':'#d1e1f2','#acc2d6');
+ face(back,'#0a3154','#59dfff');
+ // Plume and ions follow the 3D engine axis; both angles are visible at once.
+ if(missionThrust){
+ const far=ring(add(backCenter,mul(axis,1.85)),.48);
+ for(let i=0;i<20;i++)face([back[i],back[(i+1)%20],far[(i+1)%20],far[i]],'rgba(66,201,255,.12)','rgba(66,201,255,.08)');
+ }
+ faces.sort((a,b)=>a.depth-b.depth);
+ for(const f of faces){const q=f.v.map(project);ctx.fillStyle=f.color;ctx.strokeStyle=f.edge;ctx.lineWidth=1;ctx.beginPath();q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath();ctx.fill();ctx.stroke();}
+ if(missionThrust){
+ for(let i=0;i<12;i++){
+ const t=(mission.time/p.t*35+i/12)%1,q=project(add(backCenter,mul(axis,.15+t*1.65)));
+ ctx.fillStyle='rgba(104,227,255,'+(1-t*.8)+')';ctx.beginPath();ctx.arc(q[0],q[1],small?1.5:2.2,0,Math.PI*2);ctx.fill();
+ }
+ const start=project(mul(p.direction,1.28)),end=project(mul(p.direction,2.12));drawArrow(start[0],start[1],end[0],end[1],'#ffae48');
+ }
+ const speed=Math.hypot(...mission.velocity);
+ if(speed){const n=mul(mission.velocity,1/speed),start=project([0,0,-.57]),end=project(add([0,0,-.57],mul(n,.95)));drawArrow(start[0],start[1],end[0],end[1],'#55e6a5');}
+ // A neutral-engine reference makes the new tilt perceptible immediately.
+ const refA=project(pivot),refB=project(add(pivot,[-2,0,0]));ctx.save();ctx.strokeStyle='#7c8da2';ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(refA[0],refA[1]);ctx.lineTo(refB[0],refB[1]);ctx.stroke();ctx.restore();
+ ctx.fillStyle='#dceafb';ctx.font=`600 ${small?12:14}px system-ui`;ctx.fillText('ION EXPLORERS · ION-POWERED FLIGHT',14,24);
+ ctx.fillStyle='#b0c8df';ctx.font=`${small?11:12}px system-ui`;ctx.fillText(`Pitch ${fmt(p.pitch,1)}° · Yaw ${fmt(p.yaw,1)}° · ${missionThrust?'Thrust on':'Coast'}`,14,44);
+ ctx.fillText(`${fmt(mission.time/86400,2)} / ${fmt(p.days,1)} days · camera follows spacecraft`,14,62);
+ ctx.fillStyle='#ffbf77';ctx.fillText('Dashed orange: predicted path ahead',14,h-44);
+ ctx.fillStyle='#a3bcd3';ctx.fillText('Solid cyan: flown path · Green: velocity',14,h-26);
+ ctx.fillText(mode==='side'?'SIDE · pitch isolated':mode==='top'?'TOP · yaw isolated':'3D · both angles · Gray: neutral engine axis',14,h-9);
+}
+
+function updatePointing() {
+  const F = missionThrust ? calculate().F : 0, p = +$('pitchDeg').value, y = +$('yawDeg').value, s = Pointing.split(F, p, y), mN = v => `${fmt(v * 1000, 1)} mN`;
+  $('pitchDegOut').textContent = p.toFixed(1) + '°';
+  $('yawDegOut').textContent = y.toFixed(1) + '°';
+  const word = (v, a, b) => Math.abs(v) < 5e-6 ? '' : v > 0 ? ' ' + a : ' ' + b;
+  $('pointValues').innerHTML = [
+    ['Total thrust', mN(F)], ['Forward part', mN(s.forward)],
+    ['Sideways part', mN(Math.abs(s.side)) + word(s.side, 'right of flight', 'left of flight')],
+    ['Up or down part', mN(Math.abs(s.vertical)) + word(s.vertical, 'up', 'down')],
+    ['Forward thrust lost', F ? fmt((1 - s.forward / F) * 100, 1) + '%' : 'none'],
+    ['Servo travel', 'Requires measured linkage calibration']
+  ].map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join('');
+  // Exhaust leaves to the right in both views, thrust pushes left.
+  const viewSvg = (cx, title, deg) => {
+    const a = -deg * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a), X = d => (cx + d * ux).toFixed(1), Y = d => (130 + d * uy).toFixed(1);
+    return `<text x="${cx}" y="24" text-anchor="middle">${title}</text>
+      <line x1="${cx - 105}" y1="130" x2="${cx + 105}" y2="130" stroke="#33475f" stroke-dasharray="4 5"/>
+      <line x1="${X(26)}" y1="${Y(26)}" x2="${X(100)}" y2="${Y(100)}" stroke="#42d9ff" stroke-width="9" stroke-opacity=".45"/>
+      <line x1="${X(-26)}" y1="${Y(-26)}" x2="${X(-88)}" y2="${Y(-88)}" stroke="#ff9d3d" stroke-width="4"/>
+      <path d="M-100 0 l14 -7 v14 z" fill="#ff9d3d" transform="translate(${cx} 130) rotate(${-deg})"/>
+      <rect x="-26" y="-20" width="52" height="40" rx="6" fill="#8fa3bb" transform="translate(${cx} 130) rotate(${-deg})"/>`;
+  };
+  $('pointSvg').innerHTML = viewSvg(130, 'From the side (pitch)', p) + viewSvg(390, 'From above (yaw)', y);
+}
+// 3.17 - Mission steering readouts and animation
+const steerInput = () => ({ p: +$('pitchDeg').value, y: +$('yawDeg').value, free: false,
+  L: Math.max(.01, +$('armLen').value || 1), W: Math.max(.05, +$('craftWidth').value || 1.5) });
+const longTime = s => s < 120 ? fmt(s, 0) + ' seconds' : s < 7200 ? fmt(s / 60, 0) + ' minutes' : s < 172800 ? fmt(s / 3600, 1) + ' hours' : fmt(s / 86400, 1) + ' days';
+const km = v => v >= 1e9 ? fmt(v / 1e9, 2) + ' million km' : fmt(v / 1000, 0) + ' km';
+
+function updateSteer() {
+  const c = calculate(), i = steerInput(), m = Pointing.mission(c, i.p, i.y, i.L, i.W), alpha = Math.hypot(m.alphaPitch, m.alphaYaw), days = fmt(c.days, 1) + ' days';
+  $('steerValues').innerHTML = [
+    ['Forward speed gained in ' + days, engineering(c.dv, 'm/s'), engineering(m.dvF, 'm/s')],
+    ['Sideways speed gained', '0 m/s', m.dvS ? engineering(m.dvS, 'm/s') : '0 m/s'],
+    ['Sideways drift', '0 km', km(m.drift)],
+    ['Twist on the spacecraft', '0 mN·m', fmt(m.torque * 1000, 2) + ' mN·m'],
+    ['Time to turn 1° if nothing holds it', 'never', alpha ? longTime(Math.sqrt(2 * Math.PI / 180 / alpha)) : 'never']
+  ].map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+  $('steerNote').textContent = !i.p && !i.y ? 'No tilt: all of the thrust speeds the spacecraft up along its path.'
+    : i.free ? 'With nothing holding it, the off-center push turns the spacecraft. The first three rows apply only while it is held steady.'
+    : 'Held steady, the spacecraft keeps facing forward but slides sideways. Straight-line motion only: no gravity or orbit, and the shape is treated as a solid cube.';
+}
+updateSteer();
+controls.concat('pitchDeg', 'yawDeg').forEach(id => $(id).addEventListener('input', updatePointing));
+$('defaultsBtn').addEventListener('click', () => { $('pitchDeg').value = $('yawDeg').value = 0; updatePointing(); });
+
+$('compareBtn').onclick = () => {
+  const log = Pointing.parseLog($('logText').value), R = +$('yawRadius').value, notes = [], F = calculate().F;
+  const pitch = Pointing.holds(log.filter(r => r.test === '1' && /^[UD]$/.test(r.dir)).map(r => ({ rep: r.rep, dir: r.dir, target: r.tp, got: r.acc })));
+  let yaw = null;
+  if ($('yawText').value.trim()) {
+    if (!(R > 0)) notes.push('Enter R, the tip distance, to use the yaw marks.');
+    else {
+      const m = Pointing.yawMarks($('yawText').value, R);
+      if (m.bad.length) notes.push('Yaw lines not understood: ' + m.bad.join(', ') + '.');
+      yaw = Pointing.holds(m.rows);
+    }
+  }
+  const sp = Pointing.settling(log.filter(r => r.test === '3'), 'est'), sy = Pointing.settling(log.filter(r => r.test === '4'), 'yaw');
+  if (!pitch && !yaw && !sp && !sy) {
+    $('compareOut').innerHTML = '<p>No usable data found yet. ' + notes.join(' ') + '</p>'; $('comparePlot').innerHTML = ''; return;
+  }
+  const deg = v => (Math.abs(v) < .005 ? 0 : v).toFixed(2) + '°', d = v => v === null || v === undefined ? 'not measured' : deg(v);
+  const st = s => !s ? 'not measured' : (s.median === null ? (s.unsettled ? 'did not settle' : 'insufficient data') : fmt(s.median, 0) + ' ms') + (s.unsettled ? ` (${s.unsettled} did not settle)` : '') + (s.incomplete ? ` (${s.incomplete} incomplete)` : '');
+  const cc = calculate(), side = h => h ? `${fmt(F * 1000 * Math.sin(h.worst * Math.PI / 180), 2)} mN` : 'not measured';
+  const miss = h => h ? .5 * F * Math.abs(Math.sin(h.bias * Math.PI / 180)) / cc.M * cc.t * cc.t : null;
+  const plays = 'not modeled';
+  const rows = [
+    ['Average pointing error (size)', '0°', d(pitch?.meanAbs), d(yaw?.meanAbs)], ['Worst pointing error', '0°', d(pitch?.worst), d(yaw?.worst)],
+    ['Repeatability (hold means, largest 1 SD)', '0°', d(pitch?.repeat), d(yaw?.repeat)], ['Backlash (maximum absolute approach difference)', plays, d(pitch?.play), d(yaw?.play)],
+    ['Observed settling time (±0.5°, 300 ms hold)', 'not predicted', st(sp), st(sy)], ['Unwanted side thrust from the worst error (calculated)', '0 mN', side(pitch), side(yaw)],
+    [`Drift after ${fmt(cc.days, 1)} days if the measured signed bias stayed constant (calculated)`, '0 km', pitch ? km(miss(pitch)) : 'not measured', yaw ? km(miss(yaw)) : 'not measured']];
+  const facts = [];
+  [['pitch', pitch, sp], ['yaw', yaw, sy]].forEach(([name, h, s]) => {
+    if (h) facts.push(`${name[0].toUpperCase() + name.slice(1)}: averaged ${h.meanAbs.toFixed(2)}° pointing error across ${h.n} repeated hold means, with ${h.repeat === null ? 'repeatability not measured' : h.repeat.toFixed(2) + '° repeatability'}.`);
+    if (s && s.median !== null) facts.push(`${name[0].toUpperCase() + name.slice(1)}: settled in ${fmt(s.median, 0)} ms (median) across ${s.n} command-step records.`);
+  });
+  const wh = pitch && (!yaw || pitch.meanAbs >= yaw.meanAbs) ? pitch : yaw;
+  if (wh) facts.push(`Used the simulation to show that a steady ${Math.abs(wh.bias).toFixed(2)}° signed bias would produce about ${km(miss(wh))} of modeled lateral displacement on a ${fmt(cc.M, 0)} kg spacecraft in ${fmt(cc.days, 0)} days.`);
+  const each = (h, name) => h ? h.table.map(t => `<tr><td>${name}</td><td>${t.target}°</td><td>${deg(t.got)}</td><td>${deg(t.error)}</td></tr>`).join('') : '';
+  $('compareOut').innerHTML = (notes.length ? '<p>' + notes.join(' ') + '</p>' : '') +
+    '<div class="point-table"><table><thead><tr><th>Result</th><th>Simulation</th><th>Real pitch</th><th>Real yaw</th></tr></thead><tbody>' + rows.map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('') +
+    '</tbody></table></div>' + (pitch || yaw ? '<div class="point-table"><table><thead><tr><th>Axis</th><th>Predicted</th><th>Measured</th><th>Error</th></tr></thead><tbody>' + each(pitch, 'Pitch') + each(yaw, 'Yaw') + '</tbody></table></div>' : '') +
+    (facts.length ? '<h3>Measured test summary</h3><p>These values come from the imported measurements. Derived mission effects use the idealized model, not a flight test.</p><ul class="resume-lines">' + facts.map(f => '<li>' + f + '</li>').join('') + '</ul>' : '');
+  if (!pitch && !yaw) { $('comparePlot').innerHTML = ''; return; }
+  const worst = Math.max(1, pitch?.worst || 0, yaw?.worst || 0) * 1.1, X = v => 260 + v * 19, Y = v => 110 - v / worst * 80;
+  const dots = (h, c, dx) => h ? h.table.map(t => `<circle cx="${X(t.target) + dx}" cy="${Y(t.error)}" r="5" fill="${c}"/>`).join('') : '';
+  $('comparePlot').innerHTML = `<h3>Average error at each angle</h3><svg viewBox="0 0 520 222" role="img" aria-label="Average pointing error at each commanded angle">
+    <line x1="50" x2="480" y1="110" y2="110" stroke="#5b708b"/><text x="44" y="114" text-anchor="end">0°</text>
+    <text x="44" y="${Y(worst / 1.1) + 4}" text-anchor="end">+${(worst / 1.1).toFixed(1)}°</text><text x="44" y="${Y(-worst / 1.1) + 4}" text-anchor="end">−${(worst / 1.1).toFixed(1)}°</text>
+    ${[-10, -5, 0, 5, 10].map(v => `<text x="${X(v)}" y="212" text-anchor="middle">${v}°</text>`).join('')}
+    ${dots(pitch, '#42d9ff', -5)}${dots(yaw, '#ff9d3d', 5)}</svg><p>Left to right is the commanded angle. Blue is pitch, orange is yaw. The line is a perfect match.</p>`;
+};
+
+$('coastBtn').onclick=()=>{missionThrust=!missionThrust;$('coastBtn').setAttribute('aria-pressed',String(!missionThrust));$('coastBtn').textContent=missionThrust?'Coast':'Resume thrust';updateMissionTelemetry();updatePointing();};
+
+$('runBtn').addEventListener('click',()=>{if(running&&mission.time>=calculate().t)resetMission();});
+$('resetBtn').addEventListener('click',()=>{resetMission();updateMissionTelemetry();});
+$('stepBtn').addEventListener('click',()=>{if(view==='mission'){advanceMission(calculate().t/120);updateMissionTelemetry();}});
+$('defaultsBtn').addEventListener('click',()=>{$('armLen').value=1;$('craftWidth').value=1.5;$('initialSpeed').value=100;resetMission();updateSteer();updateMissionTelemetry();});
+['burnDays','initialSpeed'].forEach(id=>$(id).addEventListener('input',()=>{resetMission();updateMissionTelemetry();}));
+['pitchDeg','yawDeg','armLen','craftWidth'].concat(controls).forEach(id=>$(id).addEventListener('input',()=>{updateSteer();updateMissionTelemetry();}));
+$('applyGimbalMission').addEventListener('change',updateMissionTelemetry);
+resetMission();updateMissionTelemetry();
+updatePointing();
+
+function setWorkspace(active){
+ document.body.dataset.activeView=active;
+ document.querySelectorAll('[data-workspace]').forEach(el=>{el.hidden=el.dataset.workspace!==active;});
+ document.querySelectorAll('.view-btn').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.view===active)));
+ $('visualHeading').textContent=active==='thruster'?'Explore the ion-powered engine':'Fly the ion-powered spacecraft';
+ sim.setAttribute('aria-label',active==='thruster'?'Animated ion engine and particle physics':'Three-dimensional ion-powered spacecraft with gimbaled thrust and predicted path');
+}
+const missionMirrors={missionIonSpecies:'ionSpecies',missionVoltage:'voltage',missionMassFlow:'massFlow',missionEfficiency:'efficiency',missionCraftMass:'craftMass',missionBurnDays:'burnDays'};
+function syncMissionControls(){
+ Object.entries(missionMirrors).forEach(([mirror,original])=>$(mirror).value=$(original).value);
+ const c=calculate();
+ $('missionVoltageOut').textContent=fmt(c.V,0)+' V';$('missionMassFlowOut').textContent=fmt(c.mdot*1e6,2)+' mg/s';$('missionEfficiencyOut').textContent=fmt(c.eta*100,0)+'%';
+ $('missionTotalThrust').textContent=engineering(c.F,'N');$('missionAcceleration').textContent=c.a.toExponential(3)+' m/s² when thrust is on';
+}
+Object.entries(missionMirrors).forEach(([mirror,original])=>$(mirror).addEventListener('input',()=>{$(original).value=$(mirror).value;$(original).dispatchEvent(new Event('input',{bubbles:true}));}));
+controls.forEach(id=>$(id).addEventListener('input',syncMissionControls));
+$('missionDefaultsBtn').onclick=()=>{$('defaultsBtn').click();syncMissionControls();};
+$('defaultsBtn').addEventListener('click',syncMissionControls);
+setWorkspace(view);syncMissionControls();
+
   </script>
 </body>
 </html>

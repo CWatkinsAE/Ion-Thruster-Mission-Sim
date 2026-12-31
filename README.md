@@ -1,95 +1,104 @@
-# Ion Explorers — Ion Thruster Mission Simulator
-Ion Propulsion educational simulation | Aerospace propulsion**
+# Ion Explorers — Ion Propulsion & Spaceflight Simulator
 
-[Launch the interactive simulator](https://ion-thruster-mission-simulator.c3gc.chatgpt.site/)
+An interactive browser-based exploration of gridded ion propulsion, spacecraft motion and two-axis thruster pointing.
 
-Ion Explorers is a browser-based simulation of a gridded ion thruster. My project partner and I developed it for a physics course to explore how electricity, magnetism, and momentum can propel a spacecraft. We wanted someone with little physics or chemistry background to be able to follow the process, experiment with the controls, and understand why the results change.
+**Author:** Caleb Watkins  
+**Project focus:** electric propulsion, spacecraft pointing and comparison between simulations and bench measurements.
 
-![Ion Explorers thruster animation, live controls, and equation guide](screenshots/01-thruster-and-controls.jpg)
+[Open the simulator](https://cwatkinsae.github.io/Ion-Explorers/)
 
-## How it works
+> The link above is the intended address after this repository is renamed to `Ion-Explorers` and GitHub Pages finishes deploying. Until then, use the existing [GitHub Pages address](https://cwatkinsae.github.io/Ion-Thruster-Mission-Sim/).
 
-1. **Feed propellant:** Neutral xenon enters the ionization chamber.
-2. **Confine electrons and ionize:** Magnetic forces bend already-moving electrons into curved paths, increasing their opportunities to collide with xenon. An energetic collision can remove an electron from a neutral atom: **e⁻ + Xe → Xe⁺ + 2e⁻**.
-3. **Accelerate ions:** An electric field between two charged grids accelerates the positively charged ions.
-4. **Produce thrust:** Ions leave as a high-speed exhaust beam. Conservation of momentum produces spacecraft thrust in the opposite direction.
-5. **Neutralize the plume:** An external neutralizer supplies electrons to the outgoing ion beam, reducing charge buildup on the spacecraft and in the exhaust.
+## Two connected workspaces
 
-![Step-by-step electron-impact ionization and magnetic confinement lesson](screenshots/02-ionization-and-magnetic-field.jpg)
+### Thruster: understand the engine
 
-## Interactive controls
+A dimensional side cutaway identifies six parts of a representative DC-discharge gridded ion engine:
 
-| Control | What it changes in the model |
+1. **Gas feed:** neutral propellant enters through the rear inlet.
+2. **Discharge plasma:** electrons from an internal cathode collide with atoms and create positive ions. Magnets help confine chamber electrons.
+3. **Screen grid:** the first perforated electrode borders the plasma and is positive relative to the downstream beam.
+4. **Accelerator grid:** a second, negative electrode extracts and accelerates ions through aligned apertures and suppresses electron backstreaming.
+5. **Ion beam:** outgoing ions carry momentum; the spacecraft receives thrust in the opposite direction.
+6. **Neutralizer:** an external cathode injects electrons into the beam downstream of both grids to balance charge and current. This does not mean every ion immediately becomes a neutral atom.
+
+![Numbered engine cutaway with separate screen and accelerator grids and downstream neutralizer](screenshots/engine-cutaway.png)
+
+Change propellant, beam voltage, grid gap, supplied mass flow, propellant utilization and magnetic field. The main engine readouts show thrust, exhaust speed, effective specific impulse and propellant consumed. Secondary estimates and the deeper ionization lesson are expandable.
+
+### Mission: see what redirected thrust does
+
+A fixed three-quarter spacecraft view shows both pitch and yaw. Side and top projections isolate their effects. Steering changes acceleration immediately while preserving existing velocity, so the trajectory bends continuously. The view includes a neutral-direction reference, thrust and velocity arrows, an actual trajectory and a separate projected path.
+
+- Pitch and yaw controls sit close to the spacecraft animation.
+- Shared engine settings change available thrust.
+- Run, pause, step, reset and coast controls support exploration.
+- Live time, displacement and velocity change retain the flight history.
+- Mission explanations and engine chemistry remain in their respective tabs.
+
+![Spacecraft mission view showing articulated ion engine and thrust-vector steering](screenshots/mission-steering.png)
+
+Spacecraft body attitude is held fixed by assumption. Steering the engine is not a simulation of a freely rotating vehicle or a complete attitude-control system. The camera follows the spacecraft smoothly; visual model and arrow sizes are illustrative.
+
+## Physics and conventions
+
+| Quantity | Model |
 | --- | --- |
-| Propellant species | Ion mass: xenon, krypton, or argon |
-| Accelerating voltage | Electric field, ideal exit speed, and thrust |
-| Grid spacing | Visible grid separation and electric field; ideal exit speed stays constant at fixed voltage |
-| Mass flow rate | Amount of propellant entering per second and modeled thrust |
-| Useful beam fraction | Fraction of propellant contributing to the modeled useful exhaust beam |
-| Magnetic field | Electron path curvature and qualitative collision opportunities |
-| Spacecraft mass | Acceleration produced by a given thrust |
-| Burn duration | Estimated velocity gain, propellant consumption, and distance added |
+| Ideal ion exit speed | vₑ = √(2qVbeam / mᵢ) |
+| Thrust | F = ηᵤṁvₑ |
+| Effective specific impulse | Isp = F / (ṁg₀) = ηᵤvₑ/g₀ |
+| Mean grid-gap field | E ≈ (Vbeam + 200 V) / d |
+| Spacecraft acceleration | a = F / M |
+| Position integration over a constant-acceleration interval | Δr = vΔt + ½aΔt² |
+| Velocity integration | Δv = aΔt |
+| Propellant consumed | mprop = ṁt |
 
-## Physics model
+Here ηᵤ is propellant utilization, not overall electrical efficiency; ṁ is total supplied propellant flow. The model assumes singly charged ions, parallel useful exhaust and ideal voltage-to-kinetic-energy conversion.
 
-The calculations connect the physics of individual charged particles to a simplified spacecraft mission.
+The screen/plasma potential is approximated by +Vbeam; accelerator bias is fixed at −200 V relative to the downstream beam. Ions gain energy through the gap and lose some after the negative accelerator, so final exit speed depends on net beam voltage rather than the entire inter-grid voltage difference. The grid-gap sweep and enlarged drawing are illustrative, not validated flight-engine geometry.
 
-| Quantity | Relationship |
-| --- | --- |
-| Magnetic force (perpendicular motion) | Fᵦ = \|q\|vB |
-| Electron gyroradius (perpendicular motion) | r = mₑv/(\|qₑ\|B) |
-| Electric field between grids | E = ΔV/d |
-| Ideal ion exit speed | vₑ = √(2qΔV/mᵢ) |
-| Estimated thrust | F = ηṁvₑ |
-| Spacecraft acceleration | a = F/M |
-| Specific impulse | Isp = vₑ/g₀ |
-| Velocity gained during a burn | Δv ≈ at |
-| Propellant consumed | m = ṁt |
-| Added distance from constant acceleration | Δx = ½at² |
+For exhaust pitch p and yaw y, the spacecraft-force convention is:
 
-Here, η is the useful-beam fraction, ṁ is the total propellant mass flow, and M is the assumed constant spacecraft mass. The model uses singly charged ions and a representative 25 eV electron to calculate the gyroradius.
+- Fx = F cos(p) cos(y)
+- Fy = −F cos(p) sin(y)
+- Fz = −F sin(p)
 
-### Example simulation run
+Positive exhaust deflection produces force in the opposite transverse direction. These coordinates are a simulation convention; experimental sensor axes must be mapped and calibrated explicitly.
 
-Using xenon, 2,500 V accelerating voltage, an 18 mm grid gap, 4 mg/s mass flow, an 80% useful beam fraction, a 0.020 T magnetic field, 500 kg spacecraft mass, and a 30-day burn, the simulator reports:
+## Thruster Pointing Gimbal: planned measurement comparison
 
-- Electric field: 138.89 kV/m
-- Ideal ion exit speed: 60.6 km/s
-- Estimated thrust: 193.97 mN
-- Estimated spacecraft velocity gain: 1.01 km/s
+The Mission workspace includes a comparison area for bench pointing data: repeated-angle holds, response timing and independent yaw-angle measurements. No experimental results are preloaded. Real measurements must be collected and imported before claiming agreement with hardware.
 
-These are calculated teaching-model outputs, not measurements from an actual thruster.
-
-![Calculated performance indicators and 30-day velocity gain graph](screenshots/03-mission-performance.jpg)
-
-![Mission view showing forward rocket motion opposite the exhaust direction](screenshots/04-spacecraft-mission.jpg)
-
-## Development process and feedback
-
-This was an team project. We used ChatGPT and Codex to help develop the HTML, CSS, and JavaScript, and guided the iterations through prompts, classroom feedback, and testing.
-
-Our professor's feedback helped us make the physics clearer. We separated the ionization chamber from the accelerating grids, improved the visualization of electron paths and ion acceleration, added an electron-impact collision sequence, and moved numerical readouts closer to the action. We also revised the controls so that changes had clearer visual or numerical consequences and added plain-language explanations of ionization, the magnetic field, and neutralization. The project culminated in a classroom presentation.
-
-My biggest takeaway was learning to distinguish magnetic confinement (changing electron direction) from electric acceleration (increasing ion kinetic energy), and connecting both to spacecraft propulsion. This project is part of my preparation for studying aerospace engineering.
-
-## Run locally
-
-1. Download or clone this repository.
-2. Open `index.html` in a modern web browser.
-3. Choose **Run**, change a setting, and compare the animation and results. Switch to **Mission** to see spacecraft motion.
-
-The simulator uses plain HTML, CSS, JavaScript, and Canvas. It is self-contained and does not require a backend, a package manager, or a build process.
+The physical two-axis gimbal is a design-stage project. It has not been built or tested. A later restrained fan experiment would demonstrate redirected force in air; it would not measure ion thrust or validate spaceflight trajectories.
 
 ## Scope and limitations
 
-This is an educational visualization, not an engineering-validated propulsion or orbital dynamics simulator. It assumes ideal electrostatic acceleration, a uniform grid field, constant thrust and spacecraft mass, and simplified beam utilization. Particle paths and collision frequency are illustrative rather than a time-accurate plasma model; magnetic field strength does not directly change the numerical thrust calculation. It does not calculate full plasma behavior, power requirements, grid erosion, or real orbital trajectories.
+- Constant spacecraft mass; no gravity, atmospheric drag or orbital dynamics.
+- Constant force during each integration interval; full-burn comparisons assume settings remain constant for the complete burn.
+- No plasma-transport, ion-optics focusing, power-supply, grid-current limit, erosion or thermal solution.
+- No calculated total electrical input power or overall electrical efficiency.
+- Magnetic confinement and collisions are qualitative visualizations; magnetic field strength does not change calculated thrust.
+- Particles, animation times, grid spacing in the drawing and spacecraft dimensions are visually scaled.
+- Torque estimates use hypothetical geometry; they do not integrate body rotation.
+- Simulation values are predictions, not measured engine performance.
 
-## References and acknowledgments
+This is an educational and portfolio simulator, not an engineering-validated propulsion, orbital or powered-landing design tool.
 
+## Development and attribution
+
+This project began in a physics course and has been extended into an independent aerospace portfolio project. Caleb Watkins directs its goals and iterations. AI tools, including ChatGPT/Codex and Claude, assisted with implementation, corrections and visualization. Hardware measurements, bench experiments and their results must be credited separately from generated code or calculated outputs.
+
+## Run locally
+
+Download `index.html` and open it in a modern browser. The simulator is a self-contained HTML/CSS/JavaScript application with Canvas graphics. It needs no backend, external script library or build process.
+
+The optional `test-workspaces.cjs` regression harness requires Node.js and `@napi-rs/canvas`; these are development dependencies, not requirements for using the website. Run it with `node test-workspaces.cjs`. Generated test images are temporary outputs and are not hardware measurements.
+
+## References
+
+- [NASA: Ion Propulsion fact sheet](https://www.nasa.gov/wp-content/uploads/2015/08/ionpropfact_sheet_ps-01628.pdf)
+- [JPL, Goebel and Katz: Ion Thruster Accelerator Grids](https://descanso.jpl.nasa.gov/SciTechBook/series1/Goebel_05_Chap5_Grids.pdf)
+- [NASA Dawn: Navigating with ion propulsion](https://science.nasa.gov/mission/dawn/technology/navigating/)
 - [Three Point Charges — Electric Field](https://alo.academy/html5/MOM/MOM-E-Three-point-charges-EField.htm)
 - [One Charge in a Magnetic Field](https://alo.academy/html5/magnetism/One-charge-in-B.htm)
 - [Spacecraft](https://alo.academy/html5/MOM/MOM-spacecraft.htm)
-- [NASA — Dawn ion propulsion](https://science.nasa.gov/mission/dawn/technology/ion-propulsion/)
-- Goebel, D. M., & Katz, I. (2008). *Fundamentals of Electric Propulsion: Ion and Hall Thrusters*. Jet Propulsion Laboratory.
-
-Created as a PHYS 2211 team project with AI-assisted development and professor-guided revisions.

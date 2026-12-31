@@ -88,11 +88,6 @@ This is an educational and portfolio simulator, not an engineering-validated pro
 
 This project began in a physics course and has been extended into an independent aerospace portfolio project. Caleb Watkins directs its goals and iterations. AI tools, including ChatGPT/Codex and Claude, assisted with implementation, corrections and visualization. Hardware measurements, bench experiments and their results must be credited separately from generated code or calculated outputs.
 
-## Run locally
-
-Download `index.html` and open it in a modern browser. The simulator is a self-contained HTML/CSS/JavaScript application with Canvas graphics. It needs no backend, external script library or build process.
-
-The optional `test-workspaces.cjs` regression harness requires Node.js and `@napi-rs/canvas`; these are development dependencies, not requirements for using the website. Run it with `node test-workspaces.cjs`. Generated test images are temporary outputs and are not hardware measurements.
 
 ## References
 

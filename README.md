@@ -5,9 +5,7 @@ An interactive browser-based exploration of gridded ion propulsion, spacecraft m
 **Author:** Caleb Watkins  
 **Project focus:** electric propulsion, spacecraft pointing and comparison between simulations and bench measurements.
 
-[Open the simulator](https://cwatkinsae.github.io/Ion-Explorers/)
-
-> The link above is the intended address after this repository is renamed to `Ion-Explorers` and GitHub Pages finishes deploying. Until then, use the existing [GitHub Pages address](https://cwatkinsae.github.io/Ion-Thruster-Mission-Sim/).
+[Open the simulator](https://cwatkinsae.github.io/Ion-Thruster-Mission-Sim/)
 
 ## Two connected workspaces
 
